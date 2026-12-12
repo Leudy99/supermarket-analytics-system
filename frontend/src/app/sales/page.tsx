@@ -1,9 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ReturnForm } from "@/components/return-form";
 import { FilterBar } from "@/components/filter-bar";
 import { FilterSelect } from "@/components/filter-select";
 import { nextSort, PageHeader, Pagination, SortHead } from "@/components/ui-kit";
@@ -32,15 +28,13 @@ export default function SalesPage() {
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
   const q = { ...params, ...sort, status, page, pageSize: 15 };
-  const { data, loading, error, reload } = useApi<Paged<SaleRow>>("/sales", q);
+  const { data, loading, error } = useApi<Paged<SaleRow>>("/sales", q);
   const detail = useApi<SaleDetail>(`/sales/${selected}`, undefined, selected !== null);
-  const [showReturn, setShowReturn] = useState(false);
   const onSort = (f: string) => { setSort(nextSort(sort, f)); setPage(1); };
 
   return (
     <>
-      <PageHeader title="Ventas" subtitle="Consulta por período, sucursal y categoría; clic en una fila para ver el detalle o devolver">
-        <div><Button nativeButton={false} render={<Link href="/sales/new" />}><Plus /> Nueva venta</Button></div>
+      <PageHeader title="Ventas" subtitle="Consulta por período, sucursal y categoría; clic en una fila para ver el detalle">
         <div className="flex flex-wrap items-end gap-3">
           <FilterBar category />
           <FilterSelect label="Estado" value={status} onChange={(v) => { setStatus(v); setPage(1); }}
@@ -74,7 +68,7 @@ export default function SalesPage() {
         {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />}
       </CardContent></Card>
 
-      <Dialog open={selected !== null} onOpenChange={(o) => { if (!o) { setSelected(null); setShowReturn(false); } }}>
+      <Dialog open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Venta {detail.data?.receiptNumber ?? ""}</DialogTitle>
@@ -99,9 +93,6 @@ export default function SalesPage() {
                 <dt className="text-muted-foreground">Impuestos</dt><dd className="text-right">{fmtMoney2(detail.data.taxTotal)}</dd>
                 <dt className="font-medium">Total</dt><dd className="text-right font-semibold">{fmtMoney2(detail.data.total)}</dd>
               </dl>
-              {detail.data.status === "COMPLETED" && (showReturn
-                ? <ReturnForm saleId={detail.data.saleId} items={detail.data.items} onDone={() => { setShowReturn(false); detail.reload(); reload(); }} />
-                : <Button variant="outline" size="sm" className="self-start" onClick={() => setShowReturn(true)}>Registrar devolución</Button>)}
               <p className="text-muted-foreground">Pagos: {detail.data.payments.map((p) => `${p.method} ${fmtMoney2(p.amount)}`).join(" · ") || "—"}</p>
             </div>
           )}

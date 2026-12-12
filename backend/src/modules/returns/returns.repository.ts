@@ -26,10 +26,4 @@ export class ReturnsRepository {
     return { data, total: total!.n, page, pageSize };
   }
 
-  catalogs() {
-    return Promise.all([
-      this.db.query('SELECT return_reason_id AS "id", name FROM return_reasons WHERE is_active ORDER BY name'),
-      this.db.query('SELECT return_disposition_id AS "id", code, name, restock_allowed AS "restockAllowed" FROM return_dispositions ORDER BY name'),
-    ]).then(([reasons, dispositions]) => ({ reasons, dispositions }));
-  }
 }

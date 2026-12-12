@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from './modules/auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { CategoriesModule } from './modules/categories/categories.module';
@@ -15,7 +14,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 
 @Module({
   imports: [
-    DatabaseModule, AuthModule, BranchesModule, CategoriesModule, SuppliersModule, ProductsModule, CustomersModule,
+    DatabaseModule, BranchesModule, CategoriesModule, SuppliersModule, ProductsModule, CustomersModule,
     InventoryModule, SalesModule, PurchasesModule, TransfersModule, ReturnsModule, AnalyticsModule,
   ],
 })

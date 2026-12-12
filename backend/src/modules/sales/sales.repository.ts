@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { PoolClient } from 'pg';
 import { DatabaseService } from '../../database/database.service';
 import { Where } from '../../common/sql-where';
 import { paginate, toRange } from '../../common/filters.dto';
@@ -37,10 +36,6 @@ export class SalesRepository {
     return { data, total: total!.n, page, pageSize };
   }
 
-  paymentMethods() {
-    return this.db.query(`SELECT payment_method_id AS id, code, name FROM payment_methods WHERE is_active ORDER BY payment_method_id`);
-  }
-
   async findDetail(id: number) {
     const sale = await this.db.queryOne(
       `SELECT s.sale_id AS "saleId", s.receipt_number AS "receiptNumber", s.sold_at AS "soldAt", s.status,
@@ -61,14 +56,5 @@ export class SalesRepository {
       `SELECT pm.name AS method, sp.amount, sp.paid_at AS "paidAt" FROM sale_payments sp
        JOIN payment_methods pm ON pm.payment_method_id = sp.payment_method_id WHERE sp.sale_id = $1 ORDER BY sp.sale_payment_id`, [id]);
     return { ...sale, items, payments };
-  }
-
-  // ---- operaciones dentro de una transacción (reciben el client) ----
-  async lockBranchAndNextReceipt(c: PoolClient, branchId: number) {
-    const b = await c.query('SELECT code, is_active FROM branches WHERE branch_id = $1 FOR UPDATE', [branchId]);
-    if (!b.rows[0]) return null;
-    const n = await c.query(
-      `SELECT COALESCE(MAX(substring(receipt_number from '[0-9]+$')::int), 0) + 1 AS next FROM sales WHERE branch_id = $1`, [branchId]);
-    return { code: b.rows[0].code as string, isActive: b.rows[0].is_active as boolean, next: n.rows[0].next as number };
   }
 }

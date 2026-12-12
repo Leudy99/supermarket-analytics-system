@@ -9,18 +9,16 @@ pnpm install
 pnpm dev                    # http://localhost:3000
 pnpm build && pnpm start # producción
 ```
-Requiere el backend en marcha. Credenciales de demo: `gerente@supermercado.demo` / `Demo1234!`
-(`cajero@…` solo ve Ventas e Inventario; `admin@…` ve todo).
+Requiere el backend en marcha. No hay inicio de sesión: es una aplicación de consulta.
 
 ## Pantallas
-Login · Dashboard · Ventas (detalle, nueva venta, devoluciones) · Productos · Inventario (existencias y movimientos) ·
-Clientes · Devoluciones · Comparativas. El menú se adapta al rol del usuario.
+Dashboard · Ventas (con detalle) · Productos · Inventario (existencias y movimientos) · Clientes · Devoluciones · Comparativas.
+Todas de solo lectura, con filtros de año, mes, sucursal y categoría.
 
 ## Estructura
 ```
 src/app/            rutas
 src/components/     shell, filtros, gráficos, kit de UI y componentes shadcn (ui/)
-src/lib/            cliente de API, sesión (auth), filtros globales, formato
+src/lib/            cliente de API (GET), filtros globales, formato
 src/hooks/          useApi (GET reactivo con cancelación y reload)
 ```
-La sesión guarda el JWT en `sessionStorage` y lo envía como `Authorization: Bearer`; un 401 cierra la sesión.

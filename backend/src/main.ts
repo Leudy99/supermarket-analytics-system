@@ -20,7 +20,6 @@ async function bootstrap() {
       .setTitle('Supermarket Analytics API')
       .setDescription('API REST para análisis de operaciones de supermercado')
       .setVersion('1.0')
-      .addBearerAuth()
       .build(),
   );
   SwaggerModule.setup('api/docs', app, doc);
