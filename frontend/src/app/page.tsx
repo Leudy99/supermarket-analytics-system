@@ -5,7 +5,7 @@ import { DailyChart, DonutChart, HBarChart, MonthRow, RevenueByMonthChart } from
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApi } from "@/hooks/use-api";
 import { useFilters } from "@/lib/filters-context";
-import { fmtMoney, fmtNum, MONTHS } from "@/lib/format";
+import { fmtMoney, fmtNum } from "@/lib/format";
 
 interface Kpis { revenue: number; salesCount: number; units: number; averageTicket: number; returnsAmount: number; returnsCount: number; netRevenue: number; returnRate: number }
 interface Summary { current: Kpis; previous: Kpis | null; lowStockCount: number; change: Record<string, number | null> | null }
@@ -15,18 +15,17 @@ interface PaymentRow { method: string; amount: number; share: number }
 interface TopRow { productId: number; product: string; units: number; revenue: number }
 
 export default function DashboardPage() {
-  const { filters, params } = useFilters();
-  const yearParams = { year: filters.year, branchId: params.branchId, categoryId: params.categoryId };
+  const { params, months, periodLabel, hasPrevious } = useFilters();
   const summary = useApi<Summary>("/analytics/summary", params);
-  const monthly = useApi<MonthRow[]>("/analytics/sales-by-month", yearParams);
-  const daily = useApi<{ day: string; revenue: number }[]>("/analytics/sales-by-day", params, !!filters.month);
+  const monthly = useApi<MonthRow[]>("/analytics/sales-by-month", params);
+  const daily = useApi<{ day: string; revenue: number }[]>("/analytics/sales-by-day", params, months.length <= 2);
   const branches = useApi<BranchRow[]>("/analytics/branch-comparison", params);
   const categories = useApi<CategoryRow[]>("/analytics/sales-by-category", params);
   const payments = useApi<PaymentRow[]>("/analytics/payment-methods", params);
   const top = useApi<TopRow[]>("/analytics/top-products", { ...params, limit: 8 });
 
-  const s = summary.data, c = s?.current, ch = s?.change;
-  const period = filters.month ? `${MONTHS[filters.month - 1]} ${filters.year}` : `Año ${filters.year}`;
+  const s = summary.data, c = s?.current, ch = hasPrevious ? s?.change : undefined;
+  const period = periodLabel;
 
   return (
     <>
@@ -48,14 +47,14 @@ export default function DashboardPage() {
       </section>
       {summary.error && <p role="alert" className="mt-3 text-sm text-destructive">{summary.error}</p>}
       <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard className="lg:col-span-2" title={`Ingresos por mes · ${filters.year}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
-          <RevenueByMonthChart rows={monthly.data ?? []} year={filters.year} />
+        <ChartCard className="lg:col-span-2" title={`Ingresos por mes · ${period}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
+          <RevenueByMonthChart rows={monthly.data ?? []} months={months} />
         </ChartCard>
         <ChartCard title="Métodos de pago" description="Participación sobre el monto cobrado" loading={payments.loading} error={payments.error} empty={!payments.data?.length}>
           <DonutChart data={payments.data ?? []} nameKey="method" valueKey="amount" />
         </ChartCard>
 
-        {filters.month && (
+        {months.length <= 2 && (
           <ChartCard className="lg:col-span-3" title={`Ingresos por día · ${period}`} loading={daily.loading} error={daily.error} empty={!daily.data?.length}>
             <DailyChart rows={daily.data ?? []} />
           </ChartCard>

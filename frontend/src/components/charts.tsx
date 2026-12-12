@@ -8,29 +8,31 @@ const TIP = { borderRadius: 8, border: "1px solid var(--border)", background: "v
 
 export interface MonthRow { year: number; month: number; branchId: number; branch: string; revenue: number; salesCount: number; units: number }
 
-/** Pivota filas (mes × sucursal) a [{label, <sucursal>: ingreso}] */
-export function pivotMonthly(rows: MonthRow[], year: number) {
+/** Pivota filas (mes × sucursal) a [{label, <sucursal>: ingreso}] para los meses indicados. */
+export function pivotMonthly(rows: MonthRow[], months: { year: number; month: number }[]) {
   const names = [...new Set(rows.map((r) => r.branch))];
-  const data = MONTHS_SHORT.map((label, i) => {
-    const row: Record<string, number | string> = { label };
+  const multiYear = new Set(months.map((m) => m.year)).size > 1;
+  const data = months.map((m) => {
+    const row: Record<string, number | string> = { label: multiYear ? `${MONTHS_SHORT[m.month - 1]} ${String(m.year).slice(2)}` : MONTHS_SHORT[m.month - 1] };
     names.forEach((n) => (row[n] = 0));
-    rows.filter((r) => r.year === year && r.month === i + 1).forEach((r) => (row[r.branch] = r.revenue));
+    rows.filter((r) => r.year === m.year && r.month === m.month).forEach((r) => (row[r.branch] = r.revenue));
     return row;
   });
   return { data, names };
 }
 
-export function RevenueByMonthChart({ rows, year }: { rows: MonthRow[]; year: number }) {
-  const { data, names } = pivotMonthly(rows, year);
+export function RevenueByMonthChart({ rows, months }: { rows: MonthRow[]; months: { year: number; month: number }[] }) {
+  const { data, names } = pivotMonthly(rows, months);
+  const dense = months.length > 12;
   return (
     <ResponsiveContainer width="100%" height={288}>
       <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" />
-        <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
+        <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={dense ? 1 : 0} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={compactMoney} width={44} />
         <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} cursor={{ fill: "var(--muted)" }} />
         {names.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
-        {names.map((n, i) => <Bar isAnimationActive={false} key={n} dataKey={n} fill={COLORS[i % COLORS.length]} radius={[3, 3, 0, 0]} />)}
+        {names.map((n, i) => <Bar isAnimationActive={false} key={n} dataKey={n} fill={COLORS[i % COLORS.length]} stackId={dense ? "a" : undefined} radius={dense ? 0 : [3, 3, 0, 0]} />)}
       </BarChart>
     </ResponsiveContainer>
   );

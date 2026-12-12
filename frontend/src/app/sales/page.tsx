@@ -23,10 +23,10 @@ interface SaleDetail extends SaleRow {
 }
 
 export default function SalesPage() {
-  const { params, filters } = useFilters();
+  const { params, months, periodLabel } = useFilters();
   const WEEKDAYS = ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
   const summary = useApi<{ current: { revenue: number; salesCount: number; averageTicket: number; units: number } }>("/analytics/summary", params);
-  const monthly = useApi<MonthRow[]>("/analytics/sales-by-month", { year: filters.year, branchId: params.branchId, categoryId: params.categoryId });
+  const monthly = useApi<MonthRow[]>("/analytics/sales-by-month", params);
   const patterns = useApi<{ weekday: { day: number; revenue: number }[]; hour: { hour: number; revenue: number }[] }>("/analytics/sales-patterns", params);
   const k = summary.data?.current;
   const [sort, setSort] = useState<{ sortBy: string; order: "asc" | "desc" }>({ sortBy: "date", order: "desc" });
@@ -54,8 +54,8 @@ export default function SalesPage() {
         <KpiCard label="Unidades" value={fmtNum(k?.units ?? 0)} />
       </section>
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
-        <ChartCard className="lg:col-span-3" title={`Ingresos por mes · ${filters.year}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
-          <RevenueByMonthChart rows={monthly.data ?? []} year={filters.year} />
+        <ChartCard className="lg:col-span-3" title={`Ingresos por mes · ${periodLabel}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
+          <RevenueByMonthChart rows={monthly.data ?? []} months={months} />
         </ChartCard>
         <ChartCard className="lg:col-span-1" title="Ventas por día de la semana" loading={patterns.loading} error={patterns.error} empty={!patterns.data?.weekday.length}>
           <ColumnChart data={(patterns.data?.weekday ?? []).map((d) => ({ label: WEEKDAYS[d.day], revenue: d.revenue }))} xKey="label" series={[{ key: "revenue", name: "Ingresos", color: "var(--chart-3)" }]} height={220} />
