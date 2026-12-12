@@ -17,7 +17,7 @@ function previous(from: YM, to: YM): [YM, YM] {
 }
 
 export default function ComparePage() {
-  const { filters } = useFilters();
+  const { filters, hasPrevious } = useFilters();
   const pA: [YM, YM] = [filters.from, filters.to];
   const pB = previous(...pA);
   const a = useApi<BranchRow[]>("/analytics/branch-comparison", rangeParams(...pA));
@@ -32,12 +32,12 @@ export default function ComparePage() {
     const multi = (ms: YM[]) => new Set(ms.map((m) => m.year)).size > 1;
     return Array.from({ length: Math.max(mA.length, mB.length) }, (_, i) => {
       const ref = mA[i] ?? mB[i], lab = MONTHS_SHORT[ref.month - 1] + (multi(mA) || multi(mB) ? ` ${String(ref.year).slice(2)}` : "");
-      return { label: lab, A: rev(monthlyA.data, mA[i]), B: rev(monthlyB.data, mB[i]) };
+      return { label: lab, A: rev(monthlyA.data, mA[i]), B: hasPrevious ? rev(monthlyB.data, mB[i]) : null };
     });
-  }, [pA, pB, monthlyA.data, monthlyB.data]);
+  }, [pA, pB, hasPrevious, monthlyA.data, monthlyB.data]);
   const sum = (rows: BranchRow[] | null, f: "revenue" | "salesCount" | "returnsAmount") => (rows ?? []).reduce((acc, r) => acc + r[f], 0);
   const revA = sum(a.data, "revenue"), revB = sum(b.data, "revenue");
-  const change = revB ? ((revA - revB) / revB) * 100 : null;
+  const change = hasPrevious && revB ? ((revA - revB) / revB) * 100 : null;
   const loading = a.loading || b.loading;
 
   const rows = (f: keyof BranchRow) => (a.data ?? []).map((r) => ({ branch: r.branch, A: r[f], B: b.data?.find((x) => x.branchId === r.branchId)?.[f] ?? 0 }));
@@ -51,11 +51,12 @@ export default function ComparePage() {
 
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label={`Ingresos ${labelA}`} value={fmtMoney(revA)} />
-        <KpiCard label={`Ingresos ${labelB}`} value={fmtMoney(revB)} />
+        <KpiCard label={`Ingresos ${labelB}`} value={hasPrevious ? fmtMoney(revB) : "Sin datos"} />
         <KpiCard label="Variación vs. anterior" value={change === null ? "—" : Math.abs(change) < 0.05 ? "0.0%" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`} />
-        <KpiCard label="Ventas (actual / anterior)" value={`${fmtNum(sum(a.data, "salesCount"))} / ${fmtNum(sum(b.data, "salesCount"))}`} />
+        <KpiCard label="Ventas (actual / anterior)" value={`${fmtNum(sum(a.data, "salesCount"))} / ${hasPrevious ? fmtNum(sum(b.data, "salesCount")) : "—"}`} />
       </div>
 
+      {!hasPrevious && <p className="mb-4 text-sm text-muted-foreground">No hay datos de {labelB}: el histórico empieza en enero de 2024. Elige un período posterior para comparar.</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="Ingresos por sucursal" loading={loading} error={a.error ?? b.error} empty={!a.data?.length}>
           <ColumnChart data={rows("revenue")} xKey="branch" series={series} />
