@@ -44,16 +44,16 @@ export function ChartCard({ title, description, children, loading, error, empty,
   title: string; description?: string; children: ReactNode; loading?: boolean; error?: string | null; empty?: boolean; className?: string;
 }) {
   return (
-    <Card className={className}>
+    <Card className={cn("h-full", className)}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-1 flex-col">
         {loading ? <Skeleton className="h-64 w-full" />
           : error ? <p className="py-10 text-center text-sm text-destructive" role="alert">{error}</p>
           : empty ? <p className="py-10 text-center text-sm text-muted-foreground">Sin datos para los filtros seleccionados</p>
-          : children}
+          : <div className="flex flex-1 flex-col *:flex-1">{children}</div>}
       </CardContent>
     </Card>
   );

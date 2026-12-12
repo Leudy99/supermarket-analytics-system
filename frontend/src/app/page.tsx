@@ -22,7 +22,7 @@ export default function DashboardPage() {
   const branches = useApi<BranchRow[]>("/analytics/branch-comparison", params);
   const categories = useApi<CategoryRow[]>("/analytics/sales-by-category", params);
   const payments = useApi<PaymentRow[]>("/analytics/payment-methods", params);
-  const top = useApi<TopRow[]>("/analytics/top-products", { ...params, limit: 8 });
+  const top = useApi<TopRow[]>("/analytics/top-products", { ...params, limit: 6 });
 
   const s = summary.data, c = s?.current, ch = hasPrevious ? s?.change : undefined;
   const period = periodLabel;
@@ -63,8 +63,8 @@ export default function DashboardPage() {
         <ChartCard title="Ingresos por sucursal" loading={branches.loading} error={branches.error} empty={!branches.data?.some((b) => b.revenue > 0)}>
           <HBarChart data={branches.data ?? []} labelKey="branch" valueKey="revenue" color="var(--chart-3)" />
         </ChartCard>
-        <ChartCard title="Ventas por categoría" loading={categories.loading} error={categories.error} empty={!categories.data?.length}>
-          <HBarChart data={categories.data ?? []} labelKey="category" valueKey="revenue" labelWidth={120} />
+        <ChartCard title="Principales categorías" loading={categories.loading} error={categories.error} empty={!categories.data?.length}>
+          <HBarChart data={(categories.data ?? []).slice(0, 6)} labelKey="category" valueKey="revenue" labelWidth={120} />
         </ChartCard>
         <ChartCard title="Productos más vendidos" description="Por ingresos" loading={top.loading} error={top.error} empty={!top.data?.length}>
           <HBarChart data={top.data ?? []} labelKey="product" valueKey="revenue" color="var(--chart-2)" labelWidth={140} />
