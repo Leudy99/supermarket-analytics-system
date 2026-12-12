@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
+import { ColumnChart, MonthRow, RevenueByMonthChart } from "@/components/charts";
 import { FilterSelect } from "@/components/filter-select";
-import { nextSort, PageHeader, Pagination, SortHead } from "@/components/ui-kit";
+import { ChartCard, KpiCard, nextSort, PageHeader, Pagination, SortHead } from "@/components/ui-kit";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useApi } from "@/hooks/use-api";
 import { Paged } from "@/lib/api";
 import { useFilters } from "@/lib/filters-context";
-import { fmtDateTime, fmtMoney2, fmtNum } from "@/lib/format";
+import { fmtDateTime, fmtMoney, fmtMoney2, fmtNum } from "@/lib/format";
 
 interface SaleRow { saleId: number; receiptNumber: string; soldAt: string; status: string; branch: string; customer: string | null; units: number; lines: number; paymentMethods: string | null; total: number }
 interface SaleDetail extends SaleRow {
@@ -22,12 +23,17 @@ interface SaleDetail extends SaleRow {
 }
 
 export default function SalesPage() {
-  const { params } = useFilters();
+  const { params, filters } = useFilters();
+  const WEEKDAYS = ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  const summary = useApi<{ current: { revenue: number; salesCount: number; averageTicket: number; units: number } }>("/analytics/summary", params);
+  const monthly = useApi<MonthRow[]>("/analytics/sales-by-month", { year: filters.year, branchId: params.branchId, categoryId: params.categoryId });
+  const patterns = useApi<{ weekday: { day: number; revenue: number }[]; hour: { hour: number; revenue: number }[] }>("/analytics/sales-patterns", params);
+  const k = summary.data?.current;
   const [sort, setSort] = useState<{ sortBy: string; order: "asc" | "desc" }>({ sortBy: "date", order: "desc" });
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
-  const q = { ...params, ...sort, status, page, pageSize: 15 };
+  const q = { ...params, ...sort, status, page, pageSize: 8 };
   const { data, loading, error } = useApi<Paged<SaleRow>>("/sales", q);
   const detail = useApi<SaleDetail>(`/sales/${selected}`, undefined, selected !== null);
   const onSort = (f: string) => { setSort(nextSort(sort, f)); setPage(1); };
@@ -41,7 +47,26 @@ export default function SalesPage() {
             options={[{ value: "", label: "Todos" }, { value: "COMPLETED", label: "Completadas" }, { value: "CANCELLED", label: "Anuladas" }]} />
         </div>
       </PageHeader>
+      <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Ingresos" value={fmtMoney(k?.revenue ?? 0)} />
+        <KpiCard label="Ventas" value={fmtNum(k?.salesCount ?? 0)} />
+        <KpiCard label="Ticket promedio" value={fmtMoney(k?.averageTicket ?? 0)} />
+        <KpiCard label="Unidades" value={fmtNum(k?.units ?? 0)} />
+      </section>
+      <div className="mb-4 grid gap-4 lg:grid-cols-3">
+        <ChartCard className="lg:col-span-3" title={`Ingresos por mes · ${filters.year}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
+          <RevenueByMonthChart rows={monthly.data ?? []} year={filters.year} />
+        </ChartCard>
+        <ChartCard className="lg:col-span-1" title="Ventas por día de la semana" loading={patterns.loading} error={patterns.error} empty={!patterns.data?.weekday.length}>
+          <ColumnChart data={(patterns.data?.weekday ?? []).map((d) => ({ label: WEEKDAYS[d.day], revenue: d.revenue }))} xKey="label" series={[{ key: "revenue", name: "Ingresos", color: "var(--chart-3)" }]} height={220} />
+        </ChartCard>
+        <ChartCard className="lg:col-span-2" title="Ventas por hora del día" description="Horas pico para reforzar personal y cajas" loading={patterns.loading} error={patterns.error} empty={!patterns.data?.hour.length}>
+          <ColumnChart data={(patterns.data?.hour ?? []).map((d) => ({ label: `${d.hour}h`, revenue: d.revenue }))} xKey="label" series={[{ key: "revenue", name: "Ingresos", color: "var(--chart-2)" }]} height={220} />
+        </ChartCard>
+      </div>
+
       <Card><CardContent>
+        <h2 className="mb-2 text-base font-medium">Últimas ventas</h2>
         <Table>
           <TableHeader><TableRow>
             <SortHead label="Fecha" field="date" {...sort} onSort={onSort} />

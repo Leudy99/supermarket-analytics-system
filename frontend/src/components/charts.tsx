@@ -100,3 +100,58 @@ export function DonutChart({ data, nameKey, valueKey }: { data: object[]; nameKe
     </ResponsiveContainer>
   );
 }
+
+export interface Series { key: string; name: string; color?: string }
+
+/** Columnas verticales con una o varias series (agrupadas o apiladas). */
+export function ColumnChart({ data, xKey, series, stacked, horizontal, formatter = fmtMoney, height = 260 }: {
+  data: object[]; xKey: string; series: Series[]; stacked?: boolean; horizontal?: boolean; formatter?: (n: number) => string; height?: number;
+}) {
+  const tick = (n: number) => (formatter === fmtMoney ? compactMoney(n) : fmtNum(n));
+  if (horizontal) {
+    return (
+      <ResponsiveContainer width="100%" height={Math.max(height, data.length * 30 + 60)}>
+        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 16 }}>
+          <CartesianGrid horizontal={false} stroke="var(--border)" />
+          <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={tick} />
+          <YAxis type="category" dataKey={xKey} tick={AXIS} tickLine={false} axisLine={false} width={130} interval={0} />
+          <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} cursor={{ fill: "var(--muted)" }} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+          {series.map((s, i) => <Bar key={s.key} isAnimationActive={false} dataKey={s.key} name={s.name} fill={s.color ?? COLORS[i % COLORS.length]} stackId={stacked ? "a" : undefined} barSize={16} />)}
+        </BarChart>
+      </ResponsiveContainer>
+    );
+  }
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={false} interval={0} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(n) => (formatter === fmtMoney ? compactMoney(n) : fmtNum(n))} />
+        <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} cursor={{ fill: "var(--muted)" }} />
+        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
+        {series.map((s, i) => (
+          <Bar key={s.key} isAnimationActive={false} dataKey={s.key} name={s.name} fill={s.color ?? COLORS[i % COLORS.length]}
+            stackId={stacked ? "a" : undefined} radius={stacked ? 0 : [3, 3, 0, 0]} />
+        ))}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function TrendChart({ data, xKey, series, formatter = fmtMoney, height = 260 }: {
+  data: object[]; xKey: string; series: Series[]; formatter?: (n: number) => string; height?: number;
+}) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <LineChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={false} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(n) => (formatter === fmtMoney ? compactMoney(n) : fmtNum(n))} />
+        <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} />
+        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
+        {series.map((s, i) => <Line key={s.key} isAnimationActive={false} dataKey={s.key} name={s.name} stroke={s.color ?? COLORS[i % COLORS.length]} strokeWidth={2.5} dot={{ r: 3 }} />)}
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}

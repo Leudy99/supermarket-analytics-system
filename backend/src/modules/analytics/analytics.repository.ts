@@ -168,4 +168,56 @@ export class AnalyticsRepository {
     ]);
     return { top, segments, split };
   }
+
+  /** Ventas por día de la semana (1 = lunes) y por hora, en hora local. */
+  async salesPatterns(sc: Scope) {
+    const w = this.salesWhere(sc);
+    const [weekday, hour] = await Promise.all([
+      this.db.query(
+        `SELECT EXTRACT(ISODOW FROM ${LOCAL('s.sold_at')})::int AS day, SUM(d.line_total) AS revenue, COUNT(DISTINCT s.sale_id) AS "salesCount"
+         ${SALES_FROM} ${w.sql()} GROUP BY 1 ORDER BY 1`, w.params),
+      this.db.query(
+        `SELECT EXTRACT(HOUR FROM ${LOCAL('s.sold_at')})::int AS hour, SUM(d.line_total) AS revenue, COUNT(DISTINCT s.sale_id) AS "salesCount"
+         ${SALES_FROM} ${w.sql()} GROUP BY 1 ORDER BY 1`, w.params),
+    ]);
+    return { weekday, hour };
+  }
+
+  lowStockItems(branchId?: number, categoryId?: number, limit = 10) {
+    const w = new Where().add('vi.branch_id = ?', branchId).add('p.category_id = ?', categoryId).raw('p.is_active').raw('vi.quantity_on_hand < p.minimum_stock');
+    return this.db.query(
+      `SELECT p.name AS product, b.name AS branch, c.name AS category, vi.quantity_on_hand AS quantity, p.minimum_stock AS minimum,
+              ROUND(vi.quantity_on_hand / NULLIF(p.minimum_stock, 0), 2) AS coverage
+       FROM v_branch_inventory vi JOIN products p ON p.product_id = vi.product_id
+       JOIN branches b ON b.branch_id = vi.branch_id JOIN categories c ON c.category_id = p.category_id ${w.sql()}
+       ORDER BY coverage ASC, p.name LIMIT ${Math.min(limit, 50)}`, w.params);
+  }
+
+  /** Existencias (estado actual) y movimientos del período, listos para graficar. */
+  async inventoryOverview(sc: Scope) {
+    const iw = new Where().add('vi.branch_id = ?', sc.branchId).add('p.category_id = ?', sc.categoryId).raw('p.is_active');
+    const from = `FROM v_branch_inventory vi JOIN products p ON p.product_id = vi.product_id JOIN branches b ON b.branch_id = vi.branch_id
+                  JOIN categories c ON c.category_id = p.category_id`;
+    const mw = new Where().add('im.branch_id = ?', sc.branchId).add('p.category_id = ?', sc.categoryId).range('im.occurred_at', sc.range);
+    const mfrom = `FROM inventory_movements im JOIN movement_types mt ON mt.movement_type_id = im.movement_type_id JOIN products p ON p.product_id = im.product_id`;
+    const [byCategory, byBranch, byType, byMonth] = await Promise.all([
+      this.db.query(
+        `SELECT c.name AS category, COUNT(*) FILTER (WHERE vi.quantity_on_hand >= p.minimum_stock) AS ok,
+                COUNT(*) FILTER (WHERE vi.quantity_on_hand < p.minimum_stock) AS low, SUM(vi.quantity_on_hand * p.current_price) AS value
+         ${from} ${iw.sql()} GROUP BY c.name ORDER BY value DESC`, iw.params),
+      this.db.query(
+        `SELECT b.name AS branch, SUM(vi.quantity_on_hand * p.current_price) AS value,
+                COUNT(*) FILTER (WHERE vi.quantity_on_hand < p.minimum_stock) AS low
+         ${from} ${iw.sql()} GROUP BY b.name ORDER BY value DESC`, iw.params),
+      this.db.query(
+        `SELECT mt.name AS type, mt.direction, SUM(ABS(im.quantity_change)) AS units, COUNT(*) AS movements
+         ${mfrom} ${mw.sql()} GROUP BY mt.name, mt.direction ORDER BY units DESC`, mw.params),
+      this.db.query(
+        `SELECT EXTRACT(YEAR FROM ${LOCAL('im.occurred_at')})::int AS year, EXTRACT(MONTH FROM ${LOCAL('im.occurred_at')})::int AS month,
+                SUM(im.quantity_change) FILTER (WHERE im.quantity_change > 0) AS "in",
+                -SUM(im.quantity_change) FILTER (WHERE im.quantity_change < 0) AS "out"
+         ${mfrom} ${mw.sql()} GROUP BY 1, 2 ORDER BY 1, 2`, mw.params),
+    ]);
+    return { byCategory, byBranch, byType, byMonth };
+  }
 }

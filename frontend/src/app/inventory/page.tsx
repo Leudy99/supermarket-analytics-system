@@ -1,121 +1,78 @@
 "use client";
-import { useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
-import { FilterSelect } from "@/components/filter-select";
-import { nextSort, PageHeader, Pagination, SortHead } from "@/components/ui-kit";
+import { ColumnChart, HBarChart, TrendChart } from "@/components/charts";
+import { ChartCard, KpiCard, PageHeader } from "@/components/ui-kit";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApi } from "@/hooks/use-api";
-import { Paged } from "@/lib/api";
 import { useFilters } from "@/lib/filters-context";
-import { fmtDateTime, fmtMoney, fmtNum } from "@/lib/format";
+import { fmtMoney, fmtNum, MONTHS_SHORT } from "@/lib/format";
 
-interface StockRow { branchId: number; branch: string; productId: number; sku: string; product: string; category: string; unit: string; quantityOnHand: number; minimumStock: number; isLow: boolean; retailValue: number }
-interface MoveRow { movementId: number; occurredAt: string; branch: string; product: string; typeCode: string; type: string; direction: "IN" | "OUT"; quantityChange: number; source: string }
-interface Branch { branchId: number; name: string }
-interface Category { categoryId: number; name: string }
-
-function StockTab() {
-  const [branchId, setBranchId] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [low, setLow] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<{ sortBy: string; order: "asc" | "desc" }>({ sortBy: "product", order: "asc" });
-  const branches = useApi<Branch[]>("/branches");
-  const categories = useApi<Category[]>("/categories");
-  const { data, loading, error } = useApi<Paged<StockRow>>("/inventory", { branchId, categoryId, search, lowStockOnly: low || undefined, page, pageSize: 15, ...sort });
-  const reset = (fn: (v: string) => void) => (v: string) => { fn(v); setPage(1); };
-  const onSort = (f: string) => { setSort(nextSort(sort, f)); setPage(1); };
-  return (
-    <>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <FilterSelect label="Sucursal" value={branchId} onChange={reset(setBranchId)} className="w-48 text-foreground"
-          options={[{ value: "", label: "Todas" }, ...(branches.data ?? []).map((b) => ({ value: String(b.branchId), label: b.name }))]} />
-        <FilterSelect label="Categoría" value={categoryId} onChange={reset(setCategoryId)} className="w-48 text-foreground"
-          options={[{ value: "", label: "Todas" }, ...(categories.data ?? []).map((c) => ({ value: String(c.categoryId), label: c.name }))]} />
-        <FilterSelect label="Nivel" value={low} onChange={reset(setLow)} options={[{ value: "", label: "Todos" }, { value: "true", label: "Bajo el mínimo" }]} />
-        <Input className="max-w-xs" placeholder="Buscar producto o SKU" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} aria-label="Buscar" />
-      </div>
-      <Card><CardContent>
-        <Table>
-          <TableHeader><TableRow>
-            <SortHead label="Producto" field="product" {...sort} onSort={onSort} />
-            <SortHead label="Categoría" field="category" {...sort} onSort={onSort} />
-            <SortHead label="Sucursal" field="branch" {...sort} onSort={onSort} />
-            <SortHead label="Existencia" field="quantity" {...sort} onSort={onSort} className="text-right" />
-            <TableHead className="text-right">Mínimo</TableHead><TableHead className="text-right">Valor a precio venta</TableHead><TableHead>Estado</TableHead>
-          </TableRow></TableHeader>
-          <TableBody>
-            {loading && <TableRow><TableCell colSpan={7}><Skeleton className="h-5" /></TableCell></TableRow>}
-            {!loading && data?.data.map((r) => (
-              <TableRow key={`${r.branchId}-${r.productId}`}>
-                <TableCell>{r.product}</TableCell><TableCell className="text-muted-foreground">{r.category}</TableCell><TableCell>{r.branch}</TableCell>
-                <TableCell className="text-right tabular-nums">{fmtNum(r.quantityOnHand)} {r.unit}</TableCell>
-                <TableCell className="text-right tabular-nums">{fmtNum(r.minimumStock)}</TableCell>
-                <TableCell className="text-right tabular-nums">{fmtMoney(r.retailValue)}</TableCell>
-                <TableCell>{r.isLow ? <Badge variant="destructive">Bajo mínimo</Badge> : <Badge variant="secondary">OK</Badge>}</TableCell>
-              </TableRow>))}
-            {!loading && !data?.data.length && <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">{error ?? "Sin resultados"}</TableCell></TableRow>}
-          </TableBody>
-        </Table>
-        {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />}
-      </CardContent></Card>
-    </>
-  );
+interface Overview {
+  byCategory: { category: string; ok: number; low: number; value: number }[];
+  byBranch: { branch: string; value: number; low: number }[];
+  byType: { type: string; direction: "IN" | "OUT"; units: number }[];
+  byMonth: { year: number; month: number; in: number; out: number }[];
 }
-
-function MovementsTab() {
-  const { params } = useFilters();
-  const [type, setType] = useState("");
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<{ sortBy: string; order: "asc" | "desc" }>({ sortBy: "date", order: "desc" });
-  const { data, loading } = useApi<Paged<MoveRow>>("/inventory/movements", { ...params, type, page, pageSize: 15, ...sort });
-  const onSort = (f: string) => { setSort(nextSort(sort, f)); setPage(1); };
-  return (
-    <>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <FilterBar />
-        <FilterSelect label="Tipo de operación" value={type} onChange={(v) => { setType(v); setPage(1); }} className="w-56 text-foreground"
-          options={[{ value: "", label: "Todas" }, { value: "PURCHASE", label: "Compras" }, { value: "SALE", label: "Ventas" }, { value: "ADJUST_IN", label: "Ajuste positivo" },
-            { value: "ADJUST_OUT", label: "Ajuste negativo" }, { value: "TRANSFER_IN", label: "Transferencia entrada" }, { value: "TRANSFER_OUT", label: "Transferencia salida" }, { value: "RETURN_IN", label: "Devolución" }]} />
-      </div>
-      <Card><CardContent>
-        <Table>
-          <TableHeader><TableRow>
-            <SortHead label="Fecha" field="date" {...sort} onSort={onSort} /><TableHead>Sucursal</TableHead>
-            <SortHead label="Producto" field="product" {...sort} onSort={onSort} /><TableHead>Operación</TableHead><TableHead>Origen</TableHead>
-            <SortHead label="Cantidad" field="quantity" {...sort} onSort={onSort} className="text-right" />
-          </TableRow></TableHeader>
-          <TableBody>
-            {loading && <TableRow><TableCell colSpan={6}><Skeleton className="h-5" /></TableCell></TableRow>}
-            {!loading && data?.data.map((m) => (
-              <TableRow key={m.movementId}>
-                <TableCell className="whitespace-nowrap">{fmtDateTime(m.occurredAt)}</TableCell><TableCell>{m.branch}</TableCell><TableCell>{m.product}</TableCell>
-                <TableCell><Badge variant={m.direction === "IN" ? "secondary" : "outline"}>{m.type}</Badge></TableCell><TableCell className="text-muted-foreground">{m.source}</TableCell>
-                <TableCell className={`text-right tabular-nums ${m.quantityChange > 0 ? "text-emerald-600 dark:text-emerald-400" : ""}`}>{m.quantityChange > 0 ? "+" : ""}{fmtNum(m.quantityChange)}</TableCell>
-              </TableRow>))}
-          </TableBody>
-        </Table>
-        {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />}
-      </CardContent></Card>
-    </>
-  );
-}
+interface Low { product: string; branch: string; category: string; quantity: number; minimum: number; coverage: number }
 
 export default function InventoryPage() {
-  const [tab, setTab] = useState("stock");
+  const { params } = useFilters();
+  const ov = useApi<Overview>("/analytics/inventory-overview", params);
+  const low = useApi<Low[]>("/analytics/low-stock", params);
+  const d = ov.data;
+  const totalValue = d?.byBranch.reduce((a, b) => a + b.value, 0) ?? 0;
+  const totalLow = d?.byBranch.reduce((a, b) => a + b.low, 0) ?? 0;
+  const totalItems = d?.byCategory.reduce((a, c) => a + c.ok + c.low, 0) ?? 0;
+  const trend = (d?.byMonth ?? []).map((m) => ({ label: `${MONTHS_SHORT[m.month - 1]} ${String(m.year).slice(2)}`, in: m.in ?? 0, out: m.out ?? 0 }));
+
   return (
     <>
-      <PageHeader title="Inventario" subtitle="Existencias calculadas desde el historial de movimientos" />
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="mb-4"><TabsTrigger value="stock">Existencias</TabsTrigger><TabsTrigger value="movements">Movimientos</TabsTrigger></TabsList>
-      </Tabs>
-      {tab === "stock" ? <StockTab /> : <MovementsTab />}
+      <PageHeader title="Inventario" subtitle="Existencias actuales (calculadas desde los movimientos) y flujo de entradas y salidas del período">
+        <FilterBar category />
+      </PageHeader>
+
+      <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Valor del inventario" value={fmtMoney(totalValue)} hint="A precio de venta" />
+        <KpiCard label="Productos bajo mínimo" value={fmtNum(totalLow)} hint={totalItems ? `${((totalLow / totalItems) * 100).toFixed(1)}% de las combinaciones` : undefined} />
+        <KpiCard label="Combinaciones producto-sucursal" value={fmtNum(totalItems)} />
+        <KpiCard label="Sucursales" value={fmtNum(d?.byBranch.length ?? 0)} />
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ChartCard title="Estado del stock por categoría" description="Productos en nivel normal vs. bajo el mínimo" loading={ov.loading} error={ov.error} empty={!d?.byCategory.length}>
+          <ColumnChart data={d?.byCategory ?? []} xKey="category" stacked horizontal formatter={fmtNum} height={300}
+            series={[{ key: "ok", name: "Nivel normal", color: "var(--chart-3)" }, { key: "low", name: "Bajo el mínimo", color: "var(--chart-5)" }]} />
+        </ChartCard>
+        <ChartCard title="Valor de inventario por sucursal" loading={ov.loading} error={ov.error} empty={!d?.byBranch.length}>
+          <HBarChart data={d?.byBranch ?? []} labelKey="branch" valueKey="value" color="var(--chart-1)" />
+        </ChartCard>
+        <ChartCard title="Movimientos por tipo" description="Unidades en el período" loading={ov.loading} error={ov.error} empty={!d?.byType.length}>
+          <HBarChart data={d?.byType ?? []} labelKey="type" valueKey="units" formatter={fmtNum} labelWidth={150} color="var(--chart-4)" />
+        </ChartCard>
+        <ChartCard title="Entradas vs. salidas por mes" description="Unidades" loading={ov.loading} error={ov.error} empty={!trend.length}>
+          <TrendChart data={trend} xKey="label" formatter={fmtNum}
+            series={[{ key: "in", name: "Entradas", color: "var(--chart-3)" }, { key: "out", name: "Salidas", color: "var(--chart-2)" }]} />
+        </ChartCard>
+      </div>
+
+      <Card className="mt-4"><CardContent>
+        <h2 className="mb-1 text-base font-medium">Prioridad de reposición</h2>
+        <p className="mb-2 text-xs text-muted-foreground">Los 10 productos más por debajo de su mínimo (cobertura = existencia ÷ mínimo)</p>
+        <Table>
+          <TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Sucursal</TableHead><TableHead className="text-right">Existencia</TableHead><TableHead className="text-right">Mínimo</TableHead><TableHead>Cobertura</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {low.data?.map((r, i) => (
+              <TableRow key={i}>
+                <TableCell>{r.product}</TableCell><TableCell className="text-muted-foreground">{r.branch}</TableCell>
+                <TableCell className="text-right tabular-nums">{fmtNum(r.quantity)}</TableCell><TableCell className="text-right tabular-nums">{fmtNum(r.minimum)}</TableCell>
+                <TableCell><Badge variant={r.coverage < 0.5 ? "destructive" : "outline"}>{Math.round(r.coverage * 100)}%</Badge></TableCell>
+              </TableRow>))}
+            {!low.loading && !low.data?.length && <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Sin productos bajo el mínimo</TableCell></TableRow>}
+          </TableBody>
+        </Table>
+      </CardContent></Card>
     </>
   );
 }

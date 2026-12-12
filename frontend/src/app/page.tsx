@@ -1,5 +1,6 @@
 "use client";
 import { FilterBar } from "@/components/filter-bar";
+import { InsightsPanel } from "@/components/insights-panel";
 import { ChartCard, KpiCard, PageHeader } from "@/components/ui-kit";
 import { DailyChart, DonutChart, HBarChart, MonthRow, RevenueByMonthChart } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,7 +49,9 @@ export default function DashboardPage() {
       </section>
       {summary.error && <p role="alert" className="mt-3 text-sm text-destructive">{summary.error}</p>}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4"><InsightsPanel /></div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
         <ChartCard className="lg:col-span-2" title={`Ingresos por mes · ${filters.year}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
           <RevenueByMonthChart rows={monthly.data ?? []} year={filters.year} />
         </ChartCard>

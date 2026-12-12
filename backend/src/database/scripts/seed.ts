@@ -316,8 +316,8 @@ async function main() {
     // conteo físico de cierre: ajustes grandes de merma que dejan algunos productos bajo el mínimo
     for (const b of branches) {
       const when = ts(new Date(END - DAY), 20, 0);
-      const lines = products.filter((p) => (p.id + b.id) % 9 === 0 && getStock(b.id, p.id) > p.min * 0.6)
-        .map((p) => ({ p, qty: -(p.frac ? r3(Math.floor((getStock(b.id, p.id) - p.min * 0.6) * 4) / 4) : Math.floor(getStock(b.id, p.id) - p.min * 0.6)) }))
+      const lines = products.filter((p) => (p.id + b.id) % 9 === 0 && getStock(b.id, p.id) > p.min)
+        .map((p) => { const target = p.min * (0.2 + rnd() * 0.7); return { p, qty: -(p.frac ? r3(Math.floor((getStock(b.id, p.id) - target) * 4) / 4) : Math.floor(getStock(b.id, p.id) - target)) }; })
         .filter((l) => l.qty < 0);
       if (!lines.length) continue;
       const [a] = await insertMany(c, 'stock_adjustments', ['branch_id', 'user_id', 'adjusted_at', 'reason', 'status'],
