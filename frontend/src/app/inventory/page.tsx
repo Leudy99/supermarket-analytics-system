@@ -41,8 +41,8 @@ export default function InventoryPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Estado del stock por categoría" description="Productos en nivel normal vs. bajo el mínimo" loading={ov.loading} error={ov.error} empty={!d?.byCategory.length}>
-          <ColumnChart data={d?.byCategory ?? []} xKey="category" stacked horizontal formatter={fmtNum} height={300}
+        <ChartCard className="lg:row-span-2" title="Estado del stock por categoría" description="Productos en nivel normal vs. bajo el mínimo" loading={ov.loading} error={ov.error} empty={!d?.byCategory.length}>
+          <ColumnChart data={d?.byCategory ?? []} xKey="category" stacked horizontal formatter={fmtNum} height={480}
             series={[{ key: "ok", name: "Nivel normal", color: "var(--chart-3)" }, { key: "low", name: "Bajo el mínimo", color: "var(--chart-5)" }]} />
         </ChartCard>
         <ChartCard title="Valor de inventario por sucursal" loading={ov.loading} error={ov.error} empty={!d?.byBranch.length}>
@@ -51,7 +51,7 @@ export default function InventoryPage() {
         <ChartCard title="Movimientos por tipo" description="Unidades en el período" loading={ov.loading} error={ov.error} empty={!d?.byType.length}>
           <HBarChart data={d?.byType ?? []} labelKey="type" valueKey="units" formatter={fmtNum} labelWidth={150} color="var(--chart-4)" />
         </ChartCard>
-        <ChartCard title="Entradas vs. salidas por mes" description="Unidades" loading={ov.loading} error={ov.error} empty={!trend.length}>
+        <ChartCard className="lg:col-span-2" title="Entradas vs. salidas por mes" description="Unidades" loading={ov.loading} error={ov.error} empty={!trend.length}>
           <TrendChart data={trend} xKey="label" formatter={fmtNum}
             series={[{ key: "in", name: "Entradas", color: "var(--chart-3)" }, { key: "out", name: "Salidas", color: "var(--chart-2)" }]} />
         </ChartCard>
