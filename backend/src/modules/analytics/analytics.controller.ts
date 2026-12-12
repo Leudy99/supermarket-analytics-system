@@ -1,0 +1,30 @@
+import { Controller, Get, Query } from '@nestjs/common';
+import { Roles } from '../auth/auth.decorators';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AnalyticsService } from './analytics.service';
+import { PeriodFilterDto } from '../../common/filters.dto';
+import { CustomerSummaryDto, TopProductsDto } from './analytics.dto';
+
+@ApiTags('analytics')
+@Roles('MANAGER')
+@Controller('analytics')
+export class AnalyticsController {
+  constructor(private readonly service: AnalyticsService) {}
+
+  @Get('summary') @ApiOperation({ summary: 'KPIs del período y variación contra el período anterior' })
+  summary(@Query() f: PeriodFilterDto) { return this.service.summary(f); }
+
+  @Get('sales-by-month') @ApiOperation({ summary: 'Ventas por mes y sucursal (omitir year = todos los años, útil para comparar años)' })
+  salesByMonth(@Query() f: PeriodFilterDto) { return this.service.salesByMonth(f); }
+
+  @Get('sales-by-day') salesByDay(@Query() f: PeriodFilterDto) { return this.service.salesByDay(f); }
+
+  @Get('branch-comparison') @ApiOperation({ summary: 'Comparación entre sucursales en un período' })
+  branchComparison(@Query() f: PeriodFilterDto) { return this.service.branchComparison(f); }
+
+  @Get('top-products') topProducts(@Query() f: TopProductsDto) { return this.service.topProducts(f); }
+  @Get('sales-by-category') salesByCategory(@Query() f: PeriodFilterDto) { return this.service.salesByCategory(f); }
+  @Get('payment-methods') paymentMethods(@Query() f: PeriodFilterDto) { return this.service.paymentMethods(f); }
+  @Get('returns') returns(@Query() f: PeriodFilterDto) { return this.service.returns(f); }
+  @Get('customer-summary') customerSummary(@Query() f: CustomerSummaryDto) { return this.service.customerSummary(f); }
+}

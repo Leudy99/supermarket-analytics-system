@@ -1,0 +1,102 @@
+"use client";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { compactMoney, fmtMoney, fmtNum, MONTHS_SHORT } from "@/lib/format";
+
+export const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const AXIS = { fontSize: 12, fill: "var(--muted-foreground)" };
+const TIP = { borderRadius: 8, border: "1px solid var(--border)", background: "var(--popover)", color: "var(--popover-foreground)", fontSize: 12 };
+
+export interface MonthRow { year: number; month: number; branchId: number; branch: string; revenue: number; salesCount: number; units: number }
+
+/** Pivota filas (mes × sucursal) a [{label, <sucursal>: ingreso}] */
+export function pivotMonthly(rows: MonthRow[], year: number) {
+  const names = [...new Set(rows.map((r) => r.branch))];
+  const data = MONTHS_SHORT.map((label, i) => {
+    const row: Record<string, number | string> = { label };
+    names.forEach((n) => (row[n] = 0));
+    rows.filter((r) => r.year === year && r.month === i + 1).forEach((r) => (row[r.branch] = r.revenue));
+    return row;
+  });
+  return { data, names };
+}
+
+export function RevenueByMonthChart({ rows, year }: { rows: MonthRow[]; year: number }) {
+  const { data, names } = pivotMonthly(rows, year);
+  return (
+    <ResponsiveContainer width="100%" height={288}>
+      <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={compactMoney} width={44} />
+        <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} cursor={{ fill: "var(--muted)" }} />
+        {names.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
+        {names.map((n, i) => <Bar isAnimationActive={false} key={n} dataKey={n} fill={COLORS[i % COLORS.length]} radius={[3, 3, 0, 0]} />)}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function YearOverYearChart({ rows, years }: { rows: MonthRow[]; years: number[] }) {
+  const data = MONTHS_SHORT.map((label, i) => {
+    const row: Record<string, number | string> = { label };
+    years.forEach((y) => (row[String(y)] = rows.filter((r) => r.year === y && r.month === i + 1).reduce((a, r) => a + r.revenue, 0)));
+    return row;
+  });
+  return (
+    <ResponsiveContainer width="100%" height={288}>
+      <LineChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={compactMoney} width={44} />
+        <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} />
+        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+        {years.map((y, i) => <Line isAnimationActive={false} key={y} dataKey={String(y)} stroke={COLORS[i]} strokeWidth={2.5} dot={{ r: 3 }} />)}
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function DailyChart({ rows }: { rows: { day: string; revenue: number }[] }) {
+  return (
+    <ResponsiveContainer width="100%" height={240}>
+      <BarChart data={rows.map((r) => ({ label: r.day.slice(8), revenue: r.revenue }))} margin={{ left: 0, right: 8, top: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={compactMoney} width={44} />
+        <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} labelFormatter={(l) => `Día ${l}`} cursor={{ fill: "var(--muted)" }} />
+        <Bar isAnimationActive={false} dataKey="revenue" name="Ingresos" fill="var(--chart-1)" radius={[3, 3, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** Barras horizontales para rankings (categorías, productos, motivos...). */
+export function HBarChart({ data, labelKey, valueKey, formatter = fmtMoney, color = "var(--chart-1)", labelWidth = 130 }: {
+  data: object[]; labelKey: string; valueKey: string; formatter?: (n: number) => string; color?: string; labelWidth?: number;
+}) {
+  return (
+    <ResponsiveContainer width="100%" height={Math.max(160, data.length * 34 + 20)}>
+      <BarChart data={data} layout="vertical" margin={{ left: 0, right: 16 }}>
+        <CartesianGrid horizontal={false} stroke="var(--border)" />
+        <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(n) => (formatter === fmtMoney ? compactMoney(n) : fmtNum(n))} />
+        <YAxis type="category" dataKey={labelKey} tick={AXIS} tickLine={false} axisLine={false} width={labelWidth} />
+        <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} cursor={{ fill: "var(--muted)" }} />
+        <Bar isAnimationActive={false} dataKey={valueKey} fill={color} radius={[0, 3, 3, 0]} barSize={18} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function DonutChart({ data, nameKey, valueKey }: { data: object[]; nameKey: string; valueKey: string }) {
+  return (
+    <ResponsiveContainer width="100%" height={240}>
+      <PieChart>
+        <Pie isAnimationActive={false} data={data} dataKey={valueKey} nameKey={nameKey} innerRadius={55} outerRadius={90} paddingAngle={2} stroke="var(--card)">
+          {data.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+        </Pie>
+        <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} />
+        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+      </PieChart>
+    </ResponsiveContainer>
+  );
+}
