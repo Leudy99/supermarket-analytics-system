@@ -1,7 +1,7 @@
 "use client";
 import { FilterSelect } from "@/components/filter-select";
 import { useApi } from "@/hooks/use-api";
-import { PeriodPicker } from "@/components/period-picker";
+import { GlobalPeriodPicker } from "@/components/period-picker";
 import { useFilters } from "@/lib/filters-context";
 
 interface Branch { branchId: number; name: string }
@@ -15,7 +15,7 @@ export function FilterBar({ category = false }: { category?: boolean }) {
 
   return (
     <div className="flex flex-wrap items-end gap-3" role="search" aria-label="Filtros">
-      <PeriodPicker />
+      <GlobalPeriodPicker />
       <FilterSelect label="Sucursal" value={filters.branchId ? String(filters.branchId) : ""} onChange={(v) => setFilters({ branchId: v ? Number(v) : null })}
         options={[{ value: "", label: "Todas" }, ...(branches.data ?? []).map((b) => ({ value: String(b.branchId), label: b.name }))]} className="w-48 text-foreground" />
       {category && (

@@ -1,33 +1,33 @@
 "use client";
-import { useState } from "react";
-import { FilterSelect } from "@/components/filter-select";
-import { ColumnChart, MonthRow, YearOverYearChart } from "@/components/charts";
+import { useMemo, useState } from "react";
+import { ColumnChart, MonthRow, TrendChart } from "@/components/charts";
+import { PeriodPicker } from "@/components/period-picker";
 import { ChartCard, KpiCard, PageHeader } from "@/components/ui-kit";
 import { useApi } from "@/hooks/use-api";
-import { fmtMoney, fmtNum, MONTHS } from "@/lib/format";
+import { labelOf, MAX_YEAR, monthsBetween, rangeParams, YM } from "@/lib/filters-context";
+import { fmtMoney, fmtNum, MONTHS_SHORT } from "@/lib/format";
 
 interface BranchRow { branchId: number; branch: string; revenue: number; salesCount: number; returnsAmount: number; averageTicket: number }
-const YEARS = [{ value: "2024", label: "2024" }, { value: "2025", label: "2025" }, { value: "2026", label: "2026" }];
-const MONTH_OPTS = [{ value: "", label: "Todo el año" }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))];
 const A = "var(--chart-1)", B = "var(--chart-2)";
-
-function PeriodPicker({ title, color, year, month, setYear, setMonth }: { title: string; color: string; year: string; month: string; setYear: (v: string) => void; setMonth: (v: string) => void }) {
-  return (
-    <div className="flex items-end gap-2">
-      <span className="flex items-center gap-2 pb-2 text-sm font-medium"><span className="size-3 rounded-full" style={{ background: color }} aria-hidden />{title}</span>
-      <FilterSelect label="Año" value={year} onChange={setYear} options={YEARS} className="w-24 text-foreground" />
-      <FilterSelect label="Mes" value={month} onChange={setMonth} options={MONTH_OPTS} className="w-36 text-foreground" />
-    </div>
-  );
-}
+const year = (y: number): [YM, YM] => [{ year: y, month: 1 }, { year: y, month: 12 }];
 
 export default function ComparePage() {
-  const [yA, setYA] = useState("2026"); const [mA, setMA] = useState("");
-  const [yB, setYB] = useState("2025"); const [mB, setMB] = useState("");
-  const a = useApi<BranchRow[]>("/analytics/branch-comparison", { year: yA, month: mA });
-  const b = useApi<BranchRow[]>("/analytics/branch-comparison", { year: yB, month: mB });
-  const monthly = useApi<MonthRow[]>("/analytics/sales-by-month");
-  const labelA = `${mA ? MONTHS[Number(mA) - 1] + " " : ""}${yA}`, labelB = `${mB ? MONTHS[Number(mB) - 1] + " " : ""}${yB}`;
+  const [pA, setPA] = useState<[YM, YM]>(year(MAX_YEAR)); const [pB, setPB] = useState<[YM, YM]>(year(MAX_YEAR - 1));
+  const a = useApi<BranchRow[]>("/analytics/branch-comparison", rangeParams(...pA));
+  const b = useApi<BranchRow[]>("/analytics/branch-comparison", rangeParams(...pB));
+  const monthlyA = useApi<MonthRow[]>("/analytics/sales-by-month", rangeParams(...pA));
+  const monthlyB = useApi<MonthRow[]>("/analytics/sales-by-month", rangeParams(...pB));
+  const labelA = labelOf(...pA), labelB = labelOf(...pB);
+  // evolución mensual alineada por posición (mes 1 de cada período, mes 2, …)
+  const trend = useMemo(() => {
+    const mA = monthsBetween(...pA), mB = monthsBetween(...pB);
+    const rev = (rows: MonthRow[] | null, m?: YM) => (m ? (rows ?? []).filter((r) => r.year === m.year && r.month === m.month).reduce((t, r) => t + r.revenue, 0) : null);
+    const multi = (ms: YM[]) => new Set(ms.map((m) => m.year)).size > 1;
+    return Array.from({ length: Math.max(mA.length, mB.length) }, (_, i) => {
+      const ref = mA[i] ?? mB[i], lab = MONTHS_SHORT[ref.month - 1] + (multi(mA) || multi(mB) ? ` ${String(ref.year).slice(2)}` : "");
+      return { label: lab, A: rev(monthlyA.data, mA[i]), B: rev(monthlyB.data, mB[i]) };
+    });
+  }, [pA, pB, monthlyA.data, monthlyB.data]);
   const sum = (rows: BranchRow[] | null, f: "revenue" | "salesCount" | "returnsAmount") => (rows ?? []).reduce((acc, r) => acc + r[f], 0);
   const revA = sum(a.data, "revenue"), revB = sum(b.data, "revenue");
   const change = revB ? ((revA - revB) / revB) * 100 : null;
@@ -39,9 +39,9 @@ export default function ComparePage() {
   return (
     <>
       <PageHeader title="Comparativas" subtitle="Dos períodos lado a lado, por sucursal">
-        <div className="flex flex-wrap gap-x-8 gap-y-3">
-          <PeriodPicker title="Período A" color={A} year={yA} month={mA} setYear={setYA} setMonth={setMA} />
-          <PeriodPicker title="Período B" color={B} year={yB} month={mB} setYear={setYB} setMonth={setMB} />
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <PeriodPicker label="Período A" dot={A} from={pA[0]} to={pA[1]} onChange={(f, t) => setPA([f, t])} />
+          <PeriodPicker label="Período B" dot={B} from={pB[0]} to={pB[1]} onChange={(f, t) => setPB([f, t])} />
         </div>
       </PageHeader>
 
@@ -62,8 +62,8 @@ export default function ComparePage() {
         <ChartCard title="Devoluciones por sucursal" description="Monto reembolsado" loading={loading} error={a.error ?? b.error} empty={!a.data?.length}>
           <ColumnChart data={rows("returnsAmount")} xKey="branch" series={series} />
         </ChartCard>
-        <ChartCard title={`Ingresos mensuales: ${yB} vs. ${yA}`} description="Todas las sucursales" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
-          <YearOverYearChart rows={monthly.data ?? []} years={[Number(yA), Number(yB)]} />
+        <ChartCard title="Ingresos mensuales" description="Mes a mes, alineado desde el inicio de cada período" loading={monthlyA.loading || monthlyB.loading} error={monthlyA.error ?? monthlyB.error} empty={!trend.length}>
+          <TrendChart data={trend} xKey="label" series={series} />
         </ChartCard>
       </div>
     </>

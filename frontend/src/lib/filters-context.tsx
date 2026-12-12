@@ -24,6 +24,11 @@ export function monthsBetween(from: YM, to: YM): YM[] {
   return out;
 }
 
+/** Parámetros from/to (to exclusivo) para un rango de meses. */
+export function rangeParams(from: YM, to: YM) {
+  return { from: day1(from), to: day1(fromIdx(idx(to) + 1)) };
+}
+
 export function labelOf(from: YM, to: YM): string {
   if (idx(from) === idx(to)) return short(from);
   if (from.month === 1 && to.month === 12 && from.year === to.year) return String(from.year);
@@ -36,11 +41,10 @@ const FiltersContext = createContext<Ctx | null>(null);
 export function FiltersProvider({ children }: { children: ReactNode }) {
   const [filters, setAll] = useState<Filters>({ from: { year: MAX_YEAR, month: 1 }, to: { year: MAX_YEAR, month: 12 }, branchId: null, categoryId: null });
   const value = useMemo<Ctx>(() => {
-    const next = fromIdx(idx(filters.to) + 1);
     return {
       filters,
       setFilters: (f) => setAll((prev) => ({ ...prev, ...f })),
-      params: { from: day1(filters.from), to: day1(next), branchId: filters.branchId ?? undefined, categoryId: filters.categoryId ?? undefined },
+      params: { ...rangeParams(filters.from, filters.to), branchId: filters.branchId ?? undefined, categoryId: filters.categoryId ?? undefined },
       months: monthsBetween(filters.from, filters.to),
       periodLabel: labelOf(filters.from, filters.to),
       // el período anterior (misma duración) debe caer dentro del histórico para comparar con sentido
