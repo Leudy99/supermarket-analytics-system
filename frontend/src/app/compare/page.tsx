@@ -1,18 +1,25 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ColumnChart, MonthRow, TrendChart } from "@/components/charts";
-import { PeriodPicker } from "@/components/period-picker";
+import { GlobalPeriodPicker } from "@/components/period-picker";
 import { ChartCard, KpiCard, PageHeader } from "@/components/ui-kit";
 import { useApi } from "@/hooks/use-api";
-import { labelOf, MAX_YEAR, monthsBetween, rangeParams, YM } from "@/lib/filters-context";
+import { labelOf, monthsBetween, rangeParams, useFilters, YM } from "@/lib/filters-context";
 import { fmtMoney, fmtNum, MONTHS_SHORT } from "@/lib/format";
 
 interface BranchRow { branchId: number; branch: string; revenue: number; salesCount: number; returnsAmount: number; averageTicket: number }
 const A = "var(--chart-1)", B = "var(--chart-2)";
-const year = (y: number): [YM, YM] => [{ year: y, month: 1 }, { year: y, month: 12 }];
+const toYM = (i: number): YM => ({ year: Math.floor(i / 12), month: (i % 12) + 1 });
+/** Período inmediatamente anterior, de la misma duración en meses. */
+function previous(from: YM, to: YM): [YM, YM] {
+  const a = from.year * 12 + from.month - 1, n = to.year * 12 + to.month - 1 - a + 1;
+  return [toYM(a - n), toYM(a - 1)];
+}
 
 export default function ComparePage() {
-  const [pA, setPA] = useState<[YM, YM]>(year(MAX_YEAR)); const [pB, setPB] = useState<[YM, YM]>(year(MAX_YEAR - 1));
+  const { filters } = useFilters();
+  const pA: [YM, YM] = [filters.from, filters.to];
+  const pB = previous(...pA);
   const a = useApi<BranchRow[]>("/analytics/branch-comparison", rangeParams(...pA));
   const b = useApi<BranchRow[]>("/analytics/branch-comparison", rangeParams(...pB));
   const monthlyA = useApi<MonthRow[]>("/analytics/sales-by-month", rangeParams(...pA));
@@ -38,18 +45,15 @@ export default function ComparePage() {
 
   return (
     <>
-      <PageHeader title="Comparativas" subtitle="Dos períodos lado a lado, por sucursal">
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
-          <PeriodPicker label="Período A" dot={A} from={pA[0]} to={pA[1]} onChange={(f, t) => setPA([f, t])} />
-          <PeriodPicker label="Período B" dot={B} from={pB[0]} to={pB[1]} onChange={(f, t) => setPB([f, t])} />
-        </div>
+      <PageHeader title="Comparativas" subtitle="El período elegido frente al período anterior de igual duración, por sucursal">
+        <div className="flex"><GlobalPeriodPicker /></div>
       </PageHeader>
 
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label={`Ingresos ${labelA}`} value={fmtMoney(revA)} />
         <KpiCard label={`Ingresos ${labelB}`} value={fmtMoney(revB)} />
-        <KpiCard label="Variación A vs. B" value={change === null ? "—" : Math.abs(change) < 0.05 ? "0.0%" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`} />
-        <KpiCard label="Ventas A / B" value={`${fmtNum(sum(a.data, "salesCount"))} / ${fmtNum(sum(b.data, "salesCount"))}`} />
+        <KpiCard label="Variación vs. anterior" value={change === null ? "—" : Math.abs(change) < 0.05 ? "0.0%" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`} />
+        <KpiCard label="Ventas (actual / anterior)" value={`${fmtNum(sum(a.data, "salesCount"))} / ${fmtNum(sum(b.data, "salesCount"))}`} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
