@@ -24,15 +24,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2 px-4 py-3 md:py-5">
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><BarChart3 className="size-4" /></span>
           <div className="leading-tight">
-            <p className="text-sm font-semibold">Supermercado</p>
-            <p className="text-xs text-muted-foreground">Banco de datos · Análisis</p>
+            <p className="text-sm font-semibold text-sidebar-foreground">Supermercado</p>
+            <p className="text-xs text-sidebar-foreground/60">Banco de datos · Análisis</p>
           </div>
         </div>
         <nav aria-label="Principal" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible md:pb-0">
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
-              className={cn("flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent",
-                isActive(href) ? "bg-accent font-medium text-foreground" : "text-muted-foreground")}>
+              className={cn("flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                isActive(href) ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground/70")}>
               <Icon className="size-4" />{label}
             </Link>
           ))}
