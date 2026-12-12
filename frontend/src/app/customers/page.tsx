@@ -29,11 +29,10 @@ export default function CustomersPage() {
   return (
     <>
       <PageHeader title="Clientes" subtitle="Frecuencia de compra, peso de los clientes registrados y mejores clientes">
-        <div className="flex flex-wrap items-end gap-3">
-          <FilterBar />
+        <FilterBar>
           <FilterSelect label="Mejores clientes por" value={metric} onChange={setMetric} className="w-44 text-foreground"
             options={[{ value: "spent", label: "Monto gastado" }, { value: "visits", label: "Nº de compras" }, { value: "average", label: "Ticket promedio" }]} />
-        </div>
+        </FilterBar>
       </PageHeader>
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Clientes con compras" value={fmtNum(clients)} />

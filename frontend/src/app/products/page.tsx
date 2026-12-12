@@ -25,10 +25,9 @@ export default function ProductsPage() {
   return (
     <>
       <PageHeader title="Productos" subtitle="Qué se vende más, qué rota poco y cómo se reparte por categoría">
-        <div className="flex flex-wrap items-end gap-3">
-          <FilterBar category />
+        <FilterBar category>
           <FilterSelect label="Medir por" value={metric} onChange={setMetric} options={[{ value: "revenue", label: "Ingresos" }, { value: "units", label: "Unidades" }]} />
-        </div>
+        </FilterBar>
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="Los 10 más vendidos" description={`Por ${label}`} loading={best.loading} error={best.error} empty={!best.data?.length}>

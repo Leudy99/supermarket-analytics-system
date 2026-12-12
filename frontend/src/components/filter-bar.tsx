@@ -9,7 +9,7 @@ interface Branch { branchId: number; name: string }
 interface Category { categoryId: number; name: string }
 
 /** Filtros centrales (período, sucursal) + categoría opcional según la pantalla. */
-export function FilterBar({ category = false }: { category?: boolean }) {
+export function FilterBar({ category = false, children }: { category?: boolean; children?: React.ReactNode }) {
   const { filters, setFilters } = useFilters();
   const branches = useApi<Branch[]>("/branches");
   const categories = useApi<Category[]>("/categories");
@@ -24,6 +24,7 @@ export function FilterBar({ category = false }: { category?: boolean }) {
         <FilterSelect label="Categoría" value={filters.categoryId ? String(filters.categoryId) : ""} onChange={(v) => setFilters({ categoryId: v ? Number(v) : null })}
           options={[{ value: "", label: "Todas" }, ...(categories.data ?? []).map((c) => ({ value: String(c.categoryId), label: c.name }))]} className="w-48 text-foreground" />
       )}
+      {children}
     </div>
     <PeriodNotice />
     </>

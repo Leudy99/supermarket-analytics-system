@@ -41,11 +41,10 @@ export default function SalesPage() {
   return (
     <>
       <PageHeader title="Ventas" subtitle="Consulta por período, sucursal y categoría; clic en una fila para ver el detalle">
-        <div className="flex flex-wrap items-end gap-3">
-          <FilterBar category />
+        <FilterBar category>
           <FilterSelect label="Estado" value={status} onChange={(v) => { setStatus(v); setPage(1); }}
             options={[{ value: "", label: "Todos" }, { value: "COMPLETED", label: "Completadas" }, { value: "CANCELLED", label: "Anuladas" }]} />
-        </div>
+        </FilterBar>
       </PageHeader>
       <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Ingresos" value={fmtMoney(k?.revenue ?? 0)} />

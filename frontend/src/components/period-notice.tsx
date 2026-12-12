@@ -17,7 +17,7 @@ export function PeriodNotice() {
   if (toIdx < lastIdx || (toIdx === lastIdx && d >= daysInMonth)) return null;
   const incomplete = toIdx === lastIdx ? `${MONTHS_SHORT[m - 1]} ${y}` : `${MONTHS_SHORT[filters.to.month - 1]} ${filters.to.year}`;
   return (
-    <p role="status" data-period-notice className="mt-3 flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+    <p role="status" data-period-notice className="flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
       <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       <span>Período incompleto: hay ventas registradas hasta el {d} de {MONTHS_SHORT[m - 1].toLowerCase()} de {y}, así que {incomplete} no está completo. Las comparaciones con períodos completos pueden verse a la baja.</span>
     </p>
