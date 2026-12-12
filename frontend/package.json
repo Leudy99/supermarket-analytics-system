@@ -30,5 +30,13 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "unrs-resolver"
+    ]
   }
 }

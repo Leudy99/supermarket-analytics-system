@@ -5,9 +5,9 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Recharts. Cons
 ## Puesta en marcha
 ```bash
 cp .env.example .env.local     # NEXT_PUBLIC_API_URL (por defecto http://localhost:3001/api)
-npm install
-npm run dev                    # http://localhost:3000
-npm run build && npm start     # producción
+pnpm install
+pnpm dev                    # http://localhost:3000
+pnpm build && pnpm start # producción
 ```
 Requiere el backend en marcha. Credenciales de demo: `gerente@supermercado.demo` / `Demo1234!`
 (`cajero@…` solo ve Ventas e Inventario; `admin@…` ve todo).

@@ -12,7 +12,7 @@
     "db:reset": "ts-node src/database/scripts/reset.ts",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:setup": "npm run db:reset && npm run db:migrate && npm run db:seed",
+    "db:setup": "pnpm db:reset && pnpm db:migrate && pnpm db:seed",
     "test": "vitest run"
   },
   "dependencies": {
@@ -40,5 +40,13 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "unrs-resolver"
+    ]
   }
 }
