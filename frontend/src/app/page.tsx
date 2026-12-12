@@ -34,7 +34,7 @@ export default function DashboardPage() {
         <FilterBar category />
       </PageHeader>
 
-      <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <section aria-label="Indicadores" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {summary.loading || !c ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-28" />) : (
           <>
             <KpiCard label="Ingresos" value={fmtMoney(c.revenue)} change={ch?.revenue} />
@@ -47,8 +47,6 @@ export default function DashboardPage() {
         )}
       </section>
       {summary.error && <p role="alert" className="mt-3 text-sm text-destructive">{summary.error}</p>}
-
-
       <div className="grid gap-4 lg:grid-cols-3">
         <ChartCard className="lg:col-span-2" title={`Ingresos por mes · ${filters.year}`} description="Por sucursal" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
           <RevenueByMonthChart rows={monthly.data ?? []} year={filters.year} />
