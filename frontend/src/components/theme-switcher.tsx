@@ -6,12 +6,12 @@ import { cn } from "@/lib/utils";
 /** Selector PROVISIONAL de propuestas de estilo: se quita cuando se elija una. */
 const THEMES = [
   { id: "base", name: "Base (actual)", desc: "Verde y gris neutro, estilo shadcn", sw: ["#fafafa", "#1d7a5a", "#2563eb", "#f59e0b"] },
-  { id: "medianoche", name: "Medianoche", desc: "Barra lateral oscura, índigo, Space Grotesk", sw: ["#1d1b3a", "#4f46e5", "#0ea5c4", "#f5b43b"] },
-  { id: "editorial", name: "Editorial", desc: "Papel cálido, títulos con serif, terracota", sw: ["#f6efe2", "#b4552d", "#3d6a9c", "#4a8a6b"] },
-  { id: "oceano", name: "Océano", desc: "Azul suave, tarjetas muy redondeadas con sombra", sw: ["#e6f3f8", "#2a95a8", "#3a5fc8", "#e8a33c"] },
-  { id: "terminal", name: "Terminal", desc: "Oscuro, monoespaciada, verde fósforo", sw: ["#0f1511", "#35e07e", "#e0c240", "#4bb3e6"] },
-  { id: "pastel", name: "Pastel", desc: "Lavanda, esquinas muy redondeadas, tonos suaves", sw: ["#f1ebfa", "#9a6bd8", "#f0b27a", "#7fd6c2"] },
-  { id: "contraste", name: "Contraste", desc: "Blanco y negro, bordes gruesos, amarillo", sw: ["#fffbe6", "#111111", "#f5d90a", "#3b4cd6"] },
+  { id: "grafito", name: "Grafito", desc: "Gris cálido sobrio, barra oscura, un solo acento naranja", sw: ["#33312e", "#ee7a2c", "#5a5753", "#eceae6"] },
+  { id: "bosque", name: "Bosque", desc: "Verde profundo y crema, títulos con serif", sw: ["#264a35", "#f0eedd", "#e3b53a", "#c9622f"] },
+  { id: "aurora", name: "Aurora", desc: "Oscuro con degradado violeta y tarjetas de vidrio", sw: ["#1c1830", "#d46ad6", "#45c8e0", "#e8c94f"] },
+  { id: "arena", name: "Arena", desc: "Tonos arena, coral y azul polvo, redondeado amable", sw: ["#efe4d2", "#e0714a", "#6d93b0", "#c4b04e"] },
+  { id: "mercado", name: "Mercado", desc: "Blanco brillante, rojo tomate y verde fresco", sw: ["#e04a37", "#ffffff", "#3fa65a", "#f2c53d"] },
+  { id: "nordico", name: "Nórdico", desc: "Muy claro y aireado, azul grisáceo, líneas finas", sw: ["#fbfcfd", "#5a7fb0", "#d9b98a", "#7fb5b0"] },
 ];
 
 export function ThemeSwitcher() {
