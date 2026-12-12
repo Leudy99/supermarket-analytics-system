@@ -33,7 +33,7 @@ export default function InventoryPage() {
         <FilterBar category />
       </PageHeader>
 
-      <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Valor del inventario" value={fmtMoney(totalValue)} hint="A precio de venta" />
         <KpiCard label="Productos bajo mínimo" value={fmtNum(totalLow)} hint={totalItems ? `${((totalLow / totalItems) * 100).toFixed(1)}% de las combinaciones` : undefined} />
         <KpiCard label="Combinaciones producto-sucursal" value={fmtNum(totalItems)} />

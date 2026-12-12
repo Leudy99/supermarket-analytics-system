@@ -35,7 +35,7 @@ export default function CustomersPage() {
             options={[{ value: "spent", label: "Monto gastado" }, { value: "visits", label: "Nº de compras" }, { value: "average", label: "Ticket promedio" }]} />
         </div>
       </PageHeader>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Clientes con compras" value={fmtNum(clients)} />
         <KpiCard label="Ingresos de registrados" value={total ? `${((reg?.revenue ?? 0) / total * 100).toFixed(1)}%` : "—"} hint={fmtMoney(reg?.revenue ?? 0)} />
         <KpiCard label="Clientes frecuentes (5+ compras)" value={fmtNum(loyal)} hint={clients ? `${((loyal / clients) * 100).toFixed(0)}% de los clientes` : undefined} />

@@ -45,7 +45,7 @@ export default function ComparePage() {
         </div>
       </PageHeader>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label={`Ingresos ${labelA}`} value={fmtMoney(revA)} />
         <KpiCard label={`Ingresos ${labelB}`} value={fmtMoney(revB)} />
         <KpiCard label="Variación A vs. B" value={change === null ? "—" : Math.abs(change) < 0.05 ? "0.0%" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`} />

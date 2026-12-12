@@ -47,7 +47,7 @@ export default function SalesPage() {
             options={[{ value: "", label: "Todos" }, { value: "COMPLETED", label: "Completadas" }, { value: "CANCELLED", label: "Anuladas" }]} />
         </div>
       </PageHeader>
-      <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Resumen" className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Ingresos" value={fmtMoney(k?.revenue ?? 0)} />
         <KpiCard label="Ventas" value={fmtNum(k?.salesCount ?? 0)} />
         <KpiCard label="Ticket promedio" value={fmtMoney(k?.averageTicket ?? 0)} />

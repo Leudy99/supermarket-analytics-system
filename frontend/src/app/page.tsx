@@ -34,8 +34,8 @@ export default function DashboardPage() {
         <FilterBar category />
       </PageHeader>
 
-      <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        {summary.loading || !c ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />) : (
+      <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {summary.loading || !c ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-28" />) : (
           <>
             <KpiCard label="Ingresos" value={fmtMoney(c.revenue)} change={ch?.revenue} />
             <KpiCard label="Ventas" value={fmtNum(c.salesCount)} change={ch?.salesCount} />

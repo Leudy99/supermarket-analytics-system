@@ -25,13 +25,13 @@ export function KpiCard({ label, value, change, invertChange, hint }: {
 }) {
   const good = change === null || change === undefined ? null : invertChange ? change <= 0 : change >= 0;
   return (
-    <Card size="sm">
+    <Card size="sm" className="h-full">
       <CardContent className="flex flex-col gap-1">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <span className="text-2xl font-semibold tabular-nums">{value}</span>
         {change !== undefined && (
           <span className={cn("text-xs tabular-nums", good === null ? "text-muted-foreground" : good ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
-            {fmtPct(change)} <span className="text-muted-foreground">vs. período anterior</span>
+            {fmtPct(change)} <span className="text-muted-foreground">vs. anterior</span>
           </span>
         )}
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
