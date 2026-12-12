@@ -9,6 +9,9 @@ import { CustomerSummaryDto, TopProductsDto } from './analytics.dto';
 export class AnalyticsController {
   constructor(private readonly service: AnalyticsService) {}
 
+  @Get('data-range') @ApiOperation({ summary: 'Primera y última fecha con ventas (para avisar de períodos incompletos)' })
+  dataRange() { return this.service.dataRange(); }
+
   @Get('summary') @ApiOperation({ summary: 'KPIs del período y variación contra el período anterior' })
   summary(@Query() f: PeriodFilterDto) { return this.service.summary(f); }
 

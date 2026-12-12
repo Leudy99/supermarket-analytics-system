@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { ColumnChart, MonthRow, TrendChart } from "@/components/charts";
+import { PeriodNotice } from "@/components/period-notice";
 import { GlobalPeriodPicker } from "@/components/period-picker";
 import { ChartCard, KpiCard, PageHeader } from "@/components/ui-kit";
 import { useApi } from "@/hooks/use-api";
@@ -47,6 +48,7 @@ export default function ComparePage() {
     <>
       <PageHeader title="Comparativas" subtitle="El período elegido frente al período anterior de igual duración, por sucursal">
         <div className="flex"><GlobalPeriodPicker /></div>
+        <PeriodNotice />
       </PageHeader>
 
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">

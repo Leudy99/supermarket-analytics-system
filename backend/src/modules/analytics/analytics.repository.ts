@@ -48,6 +48,15 @@ export class AnalyticsRepository {
     };
   }
 
+  /** Primera y última fecha (día local) con ventas completadas. */
+  async dataRange() {
+    const r = await this.db.queryOne<{ first: string | null; last: string | null }>(
+      `SELECT to_char(MIN(sold_at) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS first,
+              to_char(MAX(sold_at) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS last
+       FROM sales WHERE status = 'COMPLETED'`);
+    return { first: r?.first ?? null, last: r?.last ?? null };
+  }
+
   async lowStockCount(branchId?: number, categoryId?: number) {
     const w = new Where().add('vi.branch_id = ?', branchId).add('p.category_id = ?', categoryId).raw('p.is_active').raw('vi.quantity_on_hand < p.minimum_stock');
     const r = await this.db.queryOne<{ n: number }>(

@@ -1,6 +1,7 @@
 "use client";
 import { FilterSelect } from "@/components/filter-select";
 import { useApi } from "@/hooks/use-api";
+import { PeriodNotice } from "@/components/period-notice";
 import { GlobalPeriodPicker } from "@/components/period-picker";
 import { useFilters } from "@/lib/filters-context";
 
@@ -14,6 +15,7 @@ export function FilterBar({ category = false }: { category?: boolean }) {
   const categories = useApi<Category[]>("/categories");
 
   return (
+    <>
     <div className="flex flex-wrap items-end gap-3" role="search" aria-label="Filtros">
       <GlobalPeriodPicker />
       <FilterSelect label="Sucursal" value={filters.branchId ? String(filters.branchId) : ""} onChange={(v) => setFilters({ branchId: v ? Number(v) : null })}
@@ -23,5 +25,7 @@ export function FilterBar({ category = false }: { category?: boolean }) {
           options={[{ value: "", label: "Todas" }, ...(categories.data ?? []).map((c) => ({ value: String(c.categoryId), label: c.name }))]} className="w-48 text-foreground" />
       )}
     </div>
+    <PeriodNotice />
+    </>
   );
 }

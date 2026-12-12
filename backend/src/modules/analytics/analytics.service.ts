@@ -33,6 +33,7 @@ export class AnalyticsService {
   customerSummary(f: CustomerSummaryDto) { return this.repo.customerSummary(scope(f), f); }
   salesPatterns(f: PeriodFilterDto) { return this.repo.salesPatterns(scope(f)); }
   inventoryOverview(f: PeriodFilterDto) { return this.repo.inventoryOverview(scope(f)); }
+  dataRange() { return this.repo.dataRange(); }
   lowStock(f: PeriodFilterDto) { return this.repo.lowStockItems(f.branchId, f.categoryId, 10); }
 
 }
