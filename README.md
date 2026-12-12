@@ -1,7 +1,7 @@
 # Supermarket Analytics System
 
 Aplicación web para analizar las operaciones de un supermercado con varias sucursales: ventas, productos,
-inventario, clientes y devoluciones, con filtros por rango de años (con mes opcional si es un solo año) y sucursal, comparativas y gráficos.
+inventario, clientes y devoluciones, con filtros por período (selector de rango de años o meses) y sucursal, comparativas y gráficos.
 Es un **banco de datos de solo consulta**: muestra información e indicadores para apoyar decisiones; no registra operaciones ni requiere inicio de sesión.
 
 El proyecto son **dos aplicaciones independientes**, cada una con sus dependencias, variables de entorno y scripts:
