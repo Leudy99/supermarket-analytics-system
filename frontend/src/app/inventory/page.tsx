@@ -43,7 +43,7 @@ export default function InventoryPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard className="lg:row-span-2" title="Estado del stock por categoría" description="Productos en nivel normal vs. bajo el mínimo" loading={ov.loading} error={ov.error} empty={!d?.byCategory.length}>
           <ColumnChart data={d?.byCategory ?? []} xKey="category" stacked horizontal formatter={fmtNum} height={480}
-            series={[{ key: "ok", name: "Nivel normal", color: "var(--chart-3)" }, { key: "low", name: "Bajo el mínimo", color: "var(--chart-5)" }]} />
+            series={[{ key: "ok", name: "Nivel normal", color: "var(--chart-3)" }, { key: "low", name: "Bajo el mínimo", color: "var(--chart-4)" }]} />
         </ChartCard>
         <ChartCard title="Valor de inventario por sucursal" loading={ov.loading} error={ov.error} empty={!d?.byBranch.length}>
           <HBarChart data={d?.byBranch ?? []} labelKey="branch" valueKey="value" color="var(--chart-1)" />

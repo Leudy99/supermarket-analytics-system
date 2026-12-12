@@ -34,7 +34,7 @@ export default function ProductsPage() {
           <HBarChart data={best.data ?? []} labelKey="product" valueKey={key} formatter={fmt} labelWidth={150} color="var(--chart-2)" />
         </ChartCard>
         <ChartCard title="Los 10 de menor venta" description={`Por ${label}: candidatos a revisar precio, exhibición o surtido`} loading={worst.loading} error={worst.error} empty={!worst.data?.length}>
-          <HBarChart data={worst.data ?? []} labelKey="product" valueKey={key} formatter={fmt} labelWidth={150} color="var(--chart-5)" />
+          <HBarChart data={worst.data ?? []} labelKey="product" valueKey={key} formatter={fmt} labelWidth={150} color="var(--chart-4)" />
         </ChartCard>
         <ChartCard className="lg:col-span-2" title="Participación por categoría" description="Sobre los ingresos del período" loading={cats.loading} error={cats.error} empty={!cats.data?.length}>
           <div className="grid items-center gap-4 md:grid-cols-2">

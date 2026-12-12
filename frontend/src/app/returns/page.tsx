@@ -35,10 +35,10 @@ export default function ReturnsPage() {
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard className="lg:col-span-2" title="Evolución mensual del monto devuelto" loading={a.loading} error={a.error} empty={!trend.length}>
-          <TrendChart data={trend} xKey="label" series={[{ key: "amount", name: "Monto devuelto", color: "var(--chart-5)" }]} height={240} />
+          <TrendChart data={trend} xKey="label" series={[{ key: "amount", name: "Monto devuelto", color: "var(--chart-4)" }]} height={240} />
         </ChartCard>
         <ChartCard title="Por motivo" loading={a.loading} error={a.error} empty={!a.data?.byReason.length}>
-          <HBarChart data={a.data?.byReason ?? []} labelKey="reason" valueKey="amount" color="var(--chart-5)" labelWidth={140} />
+          <HBarChart data={a.data?.byReason ?? []} labelKey="reason" valueKey="amount" color="var(--chart-4)" labelWidth={140} />
         </ChartCard>
         <ChartCard title="Destino del producto" description="Solo los reingresables vuelven al inventario" loading={a.loading} error={a.error} empty={!a.data?.byDisposition.length}>
           <DonutChart data={a.data?.byDisposition ?? []} nameKey="disposition" valueKey="amount" />

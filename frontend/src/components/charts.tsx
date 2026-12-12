@@ -11,6 +11,8 @@ function Fill({ min, children }: { min: number; children: React.ReactNode }) {
   return <div className="relative w-full" style={{ minHeight: min }}><div className="absolute inset-0">{children}</div></div>;
 }
 
+const legendText = (v: string) => <span style={{ color: "var(--muted-foreground)" }}>{v}</span>;
+
 export interface MonthRow { year: number; month: number; branchId: number; branch: string; revenue: number; salesCount: number; units: number }
 
 /** Pivota filas (mes × sucursal) a [{label, <sucursal>: ingreso}] para los meses indicados. */
@@ -36,7 +38,7 @@ export function RevenueByMonthChart({ rows, months }: { rows: MonthRow[]; months
         <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={dense ? 1 : 0} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={compactMoney} width={44} />
         <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} cursor={{ fill: "var(--muted)" }} />
-        {names.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
+        {names.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
         {names.map((n, i) => <Bar isAnimationActive={false} key={n} dataKey={n} fill={COLORS[i % COLORS.length]} stackId={dense ? "a" : undefined} radius={dense ? 0 : [3, 3, 0, 0]} />)}
       </BarChart>
     </ResponsiveContainer></Fill>
@@ -56,7 +58,7 @@ export function YearOverYearChart({ rows, years }: { rows: MonthRow[]; years: nu
         <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={compactMoney} width={44} />
         <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} />
-        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
         {years.map((y, i) => <Line isAnimationActive={false} key={y} dataKey={String(y)} stroke={COLORS[i]} strokeWidth={2.5} dot={{ r: 3 }} />)}
       </LineChart>
     </ResponsiveContainer></Fill>
@@ -102,7 +104,7 @@ export function DonutChart({ data, nameKey, valueKey }: { data: object[]; nameKe
           {data.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
         </Pie>
         <Tooltip contentStyle={TIP} formatter={(v) => fmtMoney(Number(v))} />
-        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
       </PieChart>
     </ResponsiveContainer></Fill>
   );
@@ -123,7 +125,7 @@ export function ColumnChart({ data, xKey, series, stacked, horizontal, formatter
           <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={tick} />
           <YAxis type="category" dataKey={xKey} tick={AXIS} tickLine={false} axisLine={false} width={130} interval={0} />
           <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} cursor={{ fill: "var(--muted)" }} />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
           {series.map((s, i) => <Bar key={s.key} isAnimationActive={false} dataKey={s.key} name={s.name} fill={s.color ?? COLORS[i % COLORS.length]} stackId={stacked ? "a" : undefined} barSize={16} />)}
         </BarChart>
       </ResponsiveContainer></Fill>
@@ -136,7 +138,7 @@ export function ColumnChart({ data, xKey, series, stacked, horizontal, formatter
         <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={false} interval={0} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(n) => (formatter === fmtMoney ? compactMoney(n) : fmtNum(n))} />
         <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} cursor={{ fill: "var(--muted)" }} />
-        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
+        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
         {series.map((s, i) => (
           <Bar key={s.key} isAnimationActive={false} dataKey={s.key} name={s.name} fill={s.color ?? COLORS[i % COLORS.length]}
             stackId={stacked ? "a" : undefined} radius={stacked ? 0 : [3, 3, 0, 0]} />
@@ -156,7 +158,7 @@ export function TrendChart({ data, xKey, series, formatter = fmtMoney, height = 
         <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={false} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(n) => (formatter === fmtMoney ? compactMoney(n) : fmtNum(n))} />
         <Tooltip contentStyle={TIP} formatter={(v) => formatter(Number(v))} />
-        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
+        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
         {series.map((s, i) => <Line key={s.key} isAnimationActive={false} dataKey={s.key} name={s.name} stroke={s.color ?? COLORS[i % COLORS.length]} strokeWidth={2.5} dot={{ r: 3 }} />)}
       </LineChart>
     </ResponsiveContainer></Fill>
