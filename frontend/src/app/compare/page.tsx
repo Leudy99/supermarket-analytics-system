@@ -7,7 +7,7 @@ import { useApi } from "@/hooks/use-api";
 import { fmtMoney, fmtNum, MONTHS } from "@/lib/format";
 
 interface BranchRow { branchId: number; branch: string; revenue: number; salesCount: number; returnsAmount: number; averageTicket: number }
-const YEARS = [{ value: "2025", label: "2025" }, { value: "2026", label: "2026" }];
+const YEARS = [{ value: "2024", label: "2024" }, { value: "2025", label: "2025" }, { value: "2026", label: "2026" }];
 const MONTH_OPTS = [{ value: "", label: "Todo el año" }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))];
 const A = "var(--chart-1)", B = "var(--chart-2)";
 
@@ -48,7 +48,7 @@ export default function ComparePage() {
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label={`Ingresos ${labelA}`} value={fmtMoney(revA)} />
         <KpiCard label={`Ingresos ${labelB}`} value={fmtMoney(revB)} />
-        <KpiCard label="Variación A vs. B" value={change === null ? "—" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`} />
+        <KpiCard label="Variación A vs. B" value={change === null ? "—" : Math.abs(change) < 0.05 ? "0.0%" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`} />
         <KpiCard label="Ventas A / B" value={`${fmtNum(sum(a.data, "salesCount"))} / ${fmtNum(sum(b.data, "salesCount"))}`} />
       </div>
 
@@ -62,7 +62,7 @@ export default function ComparePage() {
         <ChartCard title="Devoluciones por sucursal" description="Monto reembolsado" loading={loading} error={a.error ?? b.error} empty={!a.data?.length}>
           <ColumnChart data={rows("returnsAmount")} xKey="branch" series={series} />
         </ChartCard>
-        <ChartCard title="Ingresos mensuales: 2025 vs. 2026" description="Todas las sucursales" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
+        <ChartCard title={`Ingresos mensuales: ${yB} vs. ${yA}`} description="Todas las sucursales" loading={monthly.loading} error={monthly.error} empty={!monthly.data?.length}>
           <YearOverYearChart rows={monthly.data ?? []} years={[Number(yA), Number(yB)]} />
         </ChartCard>
       </div>

@@ -25,8 +25,6 @@ export class AnalyticsController {
   @Get('payment-methods') paymentMethods(@Query() f: PeriodFilterDto) { return this.service.paymentMethods(f); }
   @Get('returns') returns(@Query() f: PeriodFilterDto) { return this.service.returns(f); }
   @Get('customer-summary') customerSummary(@Query() f: CustomerSummaryDto) { return this.service.customerSummary(f); }
-  @Get('insights') @ApiOperation({ summary: 'Hallazgos automáticos para apoyar decisiones' })
-  insights(@Query() f: PeriodFilterDto) { return this.service.insights(f); }
   @Get('sales-patterns') @ApiOperation({ summary: 'Ventas por día de la semana y por hora' })
   salesPatterns(@Query() f: PeriodFilterDto) { return this.service.salesPatterns(f); }
   @Get('inventory-overview') @ApiOperation({ summary: 'Existencias por categoría/sucursal y movimientos por tipo y mes' })

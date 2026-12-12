@@ -82,7 +82,7 @@ const FIRST = ['Ana', 'Carlos', 'María', 'José', 'Luisa', 'Pedro', 'Carmen', '
 const LAST = ['Pérez', 'Gómez', 'Rodríguez', 'Fernández', 'Martínez', 'Santos', 'Díaz', 'Reyes', 'Cruz', 'Morales', 'Ortiz', 'Castillo', 'Vargas', 'Peña', 'Núñez', 'Ramírez', 'Jiménez', 'Mejía'];
 const TAX = 0.18;
 const DAY = 864e5;
-const START = Date.UTC(2025, 0, 2);
+const START = Date.UTC(2024, 0, 2);
 const END = Date.UTC(2026, 11, 10);
 
 interface Prod { id: number; name: string; cat: string; unit: string; price: number; cost: number; frac: boolean; pop: number; supplier: number; min: number }

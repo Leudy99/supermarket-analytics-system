@@ -16,7 +16,7 @@ export function FilterBar({ category = false }: { category?: boolean }) {
   return (
     <div className="flex flex-wrap items-end gap-3" role="search" aria-label="Filtros">
       <FilterSelect label="Año" value={String(filters.year)} onChange={(v) => setFilters({ year: Number(v) })}
-        options={[{ value: "2026", label: "2026" }, { value: "2025", label: "2025" }]} className="w-28 text-foreground" />
+        options={[{ value: "2026", label: "2026" }, { value: "2025", label: "2025" }, { value: "2024", label: "2024" }]} className="w-28 text-foreground" />
       <FilterSelect label="Mes" value={filters.month ? String(filters.month) : ""} onChange={(v) => setFilters({ month: v ? Number(v) : null })}
         options={[{ value: "", label: "Todo el año" }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))]} />
       <FilterSelect label="Sucursal" value={filters.branchId ? String(filters.branchId) : ""} onChange={(v) => setFilters({ branchId: v ? Number(v) : null })}

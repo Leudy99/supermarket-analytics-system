@@ -46,10 +46,10 @@ pnpm dev                    # web en http://localhost:3000
 - **Dashboard**: KPIs con variación vs. período anterior, ingresos por mes y sucursal, categorías, métodos de pago, top productos. Cambia año, mes, sucursal y categoría.
 - **Ventas**: ordena por fecha/total/unidades y abre una venta para ver su detalle.
 - **Inventario**: existencias por sucursal, filtro "bajo el mínimo" y movimientos (compras, ventas, ajustes, transferencias, devoluciones).
-- **Clientes**, **Devoluciones**, **Comparativas** (período A vs. B, 2025 vs. 2026).
+- **Clientes**, **Devoluciones**, **Comparativas** (período A vs. B, entre cualquier mes o año de 2024 a 2026).
 
 ## Datos de demostración
-Ficticios y deterministas: 3 sucursales, 72 productos, 160 clientes, ≈1 300 ventas entre enero 2025 y diciembre 2026,
+Ficticios y deterministas: 3 sucursales, 72 productos, 160 clientes, ≈2 000 ventas entre enero 2024 y diciembre 2026,
 con compras, transferencias, ajustes y devoluciones coherentes (sin stock negativo). Para recargarlos: `pnpm db:setup` en `backend/`.
 
 ## Estructura
