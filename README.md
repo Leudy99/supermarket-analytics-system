@@ -1,20 +1,30 @@
 # Supermarket Analytics System
 
-Aplicación web para analizar las operaciones de un supermercado con varias sucursales: ventas, productos,
-inventario, clientes y devoluciones, con filtros por período (selector de rango de años o meses) y sucursal, comparativas y gráficos.
-Es un **banco de datos de solo consulta**: muestra información e indicadores para apoyar decisiones; no registra operaciones ni requiere inicio de sesión.
+Banco de datos de un supermercado con varias sucursales (proyecto de Sistemas y Tecnología de la Información).
+Muestra ventas, productos, inventario, clientes y devoluciones con indicadores, gráficos y comparativas,
+para apoyar la toma de decisiones. Es de solo consulta: no registra operaciones ni pide inicio de sesión.
 
-El proyecto son **dos aplicaciones independientes**, cada una con sus dependencias, variables de entorno y scripts:
+**Autor:** Leudy Luna.
 
-| Carpeta | Qué es | Tecnología |
-|---|---|---|
-| [`backend/`](backend/README.md) | API REST + base de datos (migraciones, seed, Docker) | NestJS · `pg` con SQL parametrizado · PostgreSQL 16 |
-| [`frontend/`](frontend/README.md) | Interfaz web | Next.js 16 · TypeScript · Tailwind · shadcn/ui · Recharts |
+## Qué muestra
 
-El frontend solo habla con la API por HTTP (`NEXT_PUBLIC_API_URL`); nunca con PostgreSQL.
+- **Dashboard:** indicadores principales y su variación frente al período anterior.
+- **Ventas:** listado con el detalle de cada venta.
+- **Productos:** los más y menos vendidos.
+- **Inventario:** existencias por sucursal, productos bajo el mínimo y movimientos.
+- **Clientes** y **Devoluciones**.
+- **Comparativas:** un período frente al anterior de igual duración.
+- **Filtros** por período (rango de años o meses), sucursal y categoría.
+
+Los datos son ficticios: 3 sucursales, 72 productos, 160 clientes y unas 2 000 ventas entre 2024 y 2026.
 
 ## Requisitos
-Node.js 20+, [pnpm](https://pnpm.io) 9+ y Docker Desktop **abierto** (para PostgreSQL).
+
+| Herramienta | Versión | Probado con |
+|---|---|---|
+| Node.js | 20.9 o superior | 22.15.1 |
+| pnpm | 9 (fijado en `package.json`) | 9.15.9 |
+| Docker Desktop | debe estar **abierto** | 29.4.1 |
 
 ## Ejecutar
 
@@ -34,30 +44,23 @@ pnpm install
 pnpm dev
 ```
 
-Abre <http://localhost:3000>. No hay que crear archivos `.env`: los valores por defecto ya funcionan.
-El `pnpm dev` del backend levanta PostgreSQL, aplica las migraciones y, si la base está vacía, carga los datos de demostración.
+Abre <http://localhost:3000>. El backend levanta PostgreSQL y carga los datos la primera vez.
 
-## URLs
-| Servicio | URL |
-|---|---|
-| Web | http://localhost:3000 |
-| API | http://localhost:3001/api |
-| Swagger (documentación de la API) | http://localhost:3001/api/docs |
-| PostgreSQL (TablePlus) | `localhost:5433` · usuario `supermarket` · clave `supermarket_dev` · base `supermarket` |
+Para ver la base de datos (por ejemplo con TablePlus): `localhost:5433`, usuario `supermarket`,
+clave `supermarket_dev`, base `supermarket`. La documentación de la API está en <http://localhost:3001/api/docs>.
 
-## Qué probar
-- **Dashboard**: KPIs con variación vs. período anterior, ingresos por mes y sucursal, categorías, métodos de pago, top productos. Cambia año, mes, sucursal y categoría.
-- **Ventas**: ordena por fecha/total/unidades y abre una venta para ver su detalle.
-- **Inventario**: existencias por sucursal, filtro "bajo el mínimo" y movimientos (compras, ventas, ajustes, transferencias, devoluciones).
-- **Clientes**, **Devoluciones**, **Comparativas** (período A vs. B, entre cualquier mes o año de 2024 a 2026).
+## Pruebas
 
-## Datos de demostración
-Ficticios y deterministas: 3 sucursales, 72 productos, 160 clientes, ≈2 000 ventas entre enero 2024 y diciembre 2026,
-con compras, transferencias, ajustes y devoluciones coherentes (sin stock negativo). Para recargarlos (borra la base): `pnpm db:setup` en `backend/`.
+```bash
+cd backend
+pnpm test
+cd ../frontend
+npx tsc --noEmit && pnpm build
+```
 
 ## Estructura
+
 ```
-backend/    API NestJS, migraciones SQL (database/), seed, docker-compose.yml, pruebas
-frontend/   Next.js: rutas, componentes, cliente de API (solo GET) y filtros
+backend/    NestJS + PostgreSQL (API REST, migraciones y datos de demostración)
+frontend/   Next.js + TypeScript + Tailwind + shadcn/ui
 ```
-Detalles de cada app en [backend/README.md](backend/README.md) y [frontend/README.md](frontend/README.md).
