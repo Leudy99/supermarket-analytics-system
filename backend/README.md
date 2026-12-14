@@ -2,15 +2,13 @@
 
 NestJS (monolito modular) + PostgreSQL. Acceso a datos con `pg`, repositorios y SQL parametrizado (sin ORM).
 
-## Puesta en marcha (requiere Node 20+ y pnpm)
+## Ejecutar (requiere Node 20+, pnpm y Docker Desktop abierto)
 ```bash
-cp .env.example .env
 pnpm install
-pnpm db:up        # docker compose: PostgreSQL 16 en localhost:5433
-pnpm db:setup     # DROP/CREATE del esquema + migraciones + seed (solo desarrollo)
-pnpm start:dev    # API en http://localhost:3001/api · Swagger en /api/docs
-pnpm test             # pruebas unitarias (vitest)
+pnpm dev          # PostgreSQL + migraciones + datos (si está vacía) + API en http://localhost:3001/api
 ```
+Swagger en `/api/docs`. Pruebas: `pnpm test`. Variables opcionales: ver `.env.example`.
+
 `db:setup` borra y recrea el esquema `public`. Para aplicar migraciones nuevas sin perder datos: `pnpm db:migrate`.
 
 ### Conectar TablePlus

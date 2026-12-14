@@ -94,7 +94,11 @@ async function main() {
   try {
     await c.query('BEGIN');
     const cnt = await c.query('SELECT COUNT(*)::int AS n FROM branches');
-    if (cnt.rows[0].n > 0) throw new Error('La BD ya tiene datos. Ejecuta `pnpm db:setup` para reiniciar.');
+    if (cnt.rows[0].n > 0) {
+      await c.query('ROLLBACK');
+      console.log('La BD ya tiene datos; no se cargan de nuevo (para reiniciar: pnpm db:setup).');
+      return;
+    }
 
     // ----- catálogos dependientes -----
     const unit = Object.fromEntries((await c.query('SELECT code, unit_id FROM units_of_measure')).rows.map((r) => [r.code, Number(r.unit_id)]));

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "dev": "pnpm db:up && pnpm db:migrate && pnpm db:seed && nest start --watch",
     "build": "nest build",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -10,7 +11,7 @@
     "db:migrate": "ts-node src/database/scripts/migrate.ts",
     "db:seed": "ts-node src/database/scripts/seed.ts",
     "db:reset": "ts-node src/database/scripts/reset.ts",
-    "db:up": "docker compose up -d",
+    "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:setup": "pnpm db:reset && pnpm db:migrate && pnpm db:seed",
     "test": "vitest run"

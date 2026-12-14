@@ -14,25 +14,28 @@ El proyecto son **dos aplicaciones independientes**, cada una con sus dependenci
 El frontend solo habla con la API por HTTP (`NEXT_PUBLIC_API_URL`); nunca con PostgreSQL.
 
 ## Requisitos
-Node.js 20+, [pnpm](https://pnpm.io) 9+ y Docker Desktop (para PostgreSQL).
+Node.js 20+, [pnpm](https://pnpm.io) 9+ y Docker Desktop **abierto** (para PostgreSQL).
 
-## Puesta en marcha (dos terminales)
+## Ejecutar
+
+Backend (puerto 3001):
 
 ```bash
-# Terminal 1 — backend
 cd backend
-cp .env.example .env
 pnpm install
-pnpm db:up                  # PostgreSQL en Docker, puerto 5433
-pnpm db:setup               # esquema + catálogos + datos de demostración (BORRA el esquema public)
-pnpm start:dev              # API en http://localhost:3001/api
-
-# Terminal 2 — frontend
-cd frontend
-cp .env.example .env.local
-pnpm install
-pnpm dev                    # web en http://localhost:3000
+pnpm dev
 ```
+
+Frontend (puerto 3000), en otra terminal:
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Abre <http://localhost:3000>. No hay que crear archivos `.env`: los valores por defecto ya funcionan.
+El `pnpm dev` del backend levanta PostgreSQL, aplica las migraciones y, si la base está vacía, carga los datos de demostración.
 
 ## URLs
 | Servicio | URL |
@@ -50,7 +53,7 @@ pnpm dev                    # web en http://localhost:3000
 
 ## Datos de demostración
 Ficticios y deterministas: 3 sucursales, 72 productos, 160 clientes, ≈2 000 ventas entre enero 2024 y diciembre 2026,
-con compras, transferencias, ajustes y devoluciones coherentes (sin stock negativo). Para recargarlos: `pnpm db:setup` en `backend/`.
+con compras, transferencias, ajustes y devoluciones coherentes (sin stock negativo). Para recargarlos (borra la base): `pnpm db:setup` en `backend/`.
 
 ## Estructura
 ```

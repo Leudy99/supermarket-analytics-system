@@ -4,12 +4,11 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Recharts. Cons
 
 ## Puesta en marcha
 ```bash
-cp .env.example .env.local     # NEXT_PUBLIC_API_URL (por defecto http://localhost:3001/api)
 pnpm install
 pnpm dev                    # http://localhost:3000
 pnpm build && pnpm start # producción
 ```
-Requiere el backend en marcha. No hay inicio de sesión: es una aplicación de consulta.
+Requiere el backend en marcha. La URL de la API se puede cambiar en `.env.local` (ver `.env.example`). No hay inicio de sesión: es una aplicación de consulta.
 
 ## Pantallas
 Dashboard · Ventas (con detalle) · Productos · Inventario (existencias y movimientos) · Clientes · Devoluciones · Comparativas.
